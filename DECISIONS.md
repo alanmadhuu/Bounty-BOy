@@ -13,3 +13,7 @@ Use a loopback-only service and a per-launch token stored in the browser tab. Lo
 ## 14A - Use archived evidence first
 
 Move the read-only part of Module 14 ahead of Module 11. Use one saved project, session and run. Within each playbook, key cells by action and rule. Prefer the saved decision when a gap repeats it. Keep rule-less gaps visible separately. Never reinterpret a missing cell as FALSE. This requires no migration, live lookups or changes to review semantics.
+
+## Module 11 — Documentation version
+
+Resolve an omitted documentation version inside the evidence write transaction using the selected session and source pair. Require a mapped capture. Store the resolved version with the evidence so replay retains the original value. Explicit versions support historical documentation. Keep source selection manual because an action may cover several captures.

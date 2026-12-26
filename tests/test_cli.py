@@ -52,12 +52,20 @@ def test_full_workflow(terminal, monkeypatch):
         output = call("import", *args, DEMO, *ROUTES, "--save")
         assert output.startswith("Project alpha · Session first\n")
         assert "Import 1 saved" in output and "demo=1" not in output
+    from bountyboy.knowledge import inventory
+
+    imported = inventory(store, *args)["observations"]
+    settings = [record for record in imported if record["route"] == "settings"]
+    assert [(r["import_id"], r["position"], r["method"], r["status"]) for r in settings] == [
+        (1, 1, "GET", 200), (1, 3, "GET", 200)]
+    assert all(r["action_id"] is None and r["app_version"] is None for r in settings)
+    assert "Bind the action" in call("document", *args, "1/1", "spec", "Early", expected=1)
     call("map", *args, 1, "--source", "1/1", "--source", "1/3", "--version", "2.0")
     call("map", *args, 2, "--source", "1/2", "--version", "2.0")
     assert len(body(call("inventory", *args))["captures"]) == 3
     call("context", *args, "build-2", "local")
     call("cases", *args, "1/1", "settings-form")
-    call("document", *args, "1/1", "2.0", "spec", "Session-bound protection")
+    call("document", *args, "1/1", "spec", "Session-bound protection")
     run = demo_run("first")
     write_suite_output(store, *args, 1, 1, run)
     assert "Evidence 2" in call("result", *args, run.output_ref)
@@ -120,6 +128,7 @@ def test_full_workflow(terminal, monkeypatch):
     call("map", *second, 2, "--source", "2/2", "--inapplicable", "--version", "2.0")
     call("context", *second, "build-2", "local")
     call("cases", *second, "2/1", "settings-form")
+    assert "Map the capture" in call("document", *second, "1/1", "spec", "Wrong visit", expected=1)
     call("document", *second, "2/1", "2.0", "spec", "Current form")
     run = demo_run("second")
     write_suite_output(store, *second, 2, 1, run)

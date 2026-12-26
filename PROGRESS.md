@@ -49,3 +49,7 @@ The graphical workflow and two-visit report checks passed. See RELEASE_NOTES.md 
 ## 14A - Offline review matrix (26 December 2026)
 
 Added matrix, --open and --json. All 229 Python tests passed with the existing .test-deps directory on PYTHONPATH. The local first visit reduced four displayed checks to two UNKNOWN checks. The second had no open checks. Tests covered cross-project and session rejection, historical stability, failed playbooks and FALSE results. No UI changes. Review time and duplicate entry savings remain unmeasured.
+
+## Module 11 — Settings trace and version reuse
+
+The first fixture required two entries of 2.0 for Settings. The shortened document command requires one entry across mapping and documentation. The source pair remains explicit. Verified both imported GET records, missing initial mapping, rejection of early and cross-session documentation, explicit version on the second visit, and unchanged archived reports. All 229 Python tests passed using .test-deps in 25.33 seconds. This is suite runtime. Human review time remains unmeasured.

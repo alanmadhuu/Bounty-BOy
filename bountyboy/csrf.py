@@ -32,7 +32,8 @@ def bind_action(store, project, session_id, import_id, position, app_version):
 def record_csrf_evidence(store, project, session_id, import_id, position, *,
                          app_version, source_label, summary, kind, outcome=None, require_current=False):
     """Attach a sanitized document or a local test result to one observed action."""
-    check_version(app_version)
+    if app_version is not None or kind != "documentation":
+        check_version(app_version)
     if (kind, outcome) not in (("documentation", None), ("test", "pass"), ("test", "fail")):
         raise ValueError("Expected documentation or a test with a pass/fail outcome")
     with store.open(project) as db:
@@ -40,6 +41,15 @@ def record_csrf_evidence(store, project, session_id, import_id, position, *,
         if not db.execute("SELECT 1 FROM action_versions WHERE import_id=? AND position=?",
                           (import_id, position)).fetchone():
             raise ValueError("Bind the action before recording CSRF evidence")
+        if app_version is None:
+            mapped = db.execute(
+                """SELECT app_version FROM action_versions JOIN action_links USING (import_id, position)
+                   WHERE session_id=? AND import_id=? AND position=?""",
+                (session_id, import_id, position)).fetchone()
+            if mapped is None:
+                raise ValueError("Map the capture before using its version")
+            app_version = mapped[0]
+            check_version(app_version)
         if require_current and not db.execute(
                 """SELECT 1 FROM action_versions JOIN action_links USING (import_id, position)
                    WHERE session_id=? AND import_id=? AND position=? AND app_version=?""",

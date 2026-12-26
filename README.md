@@ -18,6 +18,27 @@ Choose a fresh project name for each creation. For CLI use alone install require
 
 See [workflow and roadmap](DEVELOPMENT_PLAN.md), [dashboard milestones](DASHBOARD_PLAN.md), [release checks](RELEASE_NOTES.md) and [progress](PROGRESS.md).
 
+## What the Burp import saves
+
+The local tests/burp-demo.xml fixture uses the route mapping /settings=settings. In project alpha, session first, the two Settings records have these values.
+
+| Import | Position | Origin | Method | Route | Status |
+|---|---|---|---|---|---|
+| 1 | 1 | http://127.0.0.1:39078 | GET | settings | 200 |
+| 1 | 3 | http://127.0.0.1:39078 | GET | settings | 200 |
+
+The import stores the session reference, file digest and diagnostic counts separately. Status can be absent. The importer discards raw requests, responses, headers, cookies, query values and bodies. The session records the supplied role and start time. The inventory timestamp marks snapshot creation. Individual Burp request times are unavailable.
+
+The action ID and application version start unset. Mapping both references to action 1 supplies version 2.0. The build and environment come from context. Use one mapped source for documentation and the same source for the required case.
+
+```powershell
+python -m bountyboy map alpha first 1 --source 1/1 --source 1/3 --version 2.0
+python -m bountyboy cases alpha first 1/1 settings-form
+python -m bountyboy document alpha first 1/1 spec "Session-bound protection"
+```
+
+Omitting the version uses the selected source's mapping in this session. To record documentation for another version, insert the version before spec. The source reference still identifies which capture owns the evidence. Review and matrix use the saved evidence.
+
 ## Review a saved run from the CLI
 
 Use the project and session that own the run. Replace alpha, first and RUN_ID with your saved identifiers.

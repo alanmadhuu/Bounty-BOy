@@ -75,7 +75,7 @@ def parser():
     cases.add_argument("cases", nargs="+")
     document = command("document", "Attach CSRF documentation")
     document.add_argument("source", type=_source)
-    document.add_argument("version")
+    document.add_argument("version", nargs="?", help="Defaults to the mapped application version")
     document.add_argument("label")
     document.add_argument("summary")
     result = command("result", "Import a sanitized local suite result from project evidence")

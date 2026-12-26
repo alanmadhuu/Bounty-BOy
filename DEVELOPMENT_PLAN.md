@@ -331,6 +331,8 @@ Document which sanitized fields the current importer retains, what it deliberate
 
 **Test and exit** — Import overlapping fixtures across two roles and projects. Verify independent records, stable references, visible missing context and unchanged historical reports. Test migration rollback on a temporary copy.
 
+**Module 11 implementation** — Use the existing inventory as the shared record. Within a project, import ID and position identify a capture. The session and file digest identify a repeated import. The reviewer groups distinct positions by mapping them to an action. See README.md for the Settings trace. Reuse the mapped version in document when omitted. Preserve explicit historical versions. No schema migration was needed. The fixture measures repeated inputs. Human review time remains unmeasured.
+
 ### 12. Reusable control knowledge library
 
 Separate general control documentation from Module 3's project observations. Give each definition an ID, version, citations, purpose, assumptions, required evidence, limitations and review owner. Start with the existing CSRF documentation. Keep draft, approved and retired versions distinguishable.
