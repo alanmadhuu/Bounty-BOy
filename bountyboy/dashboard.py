@@ -2,6 +2,7 @@
 
 import argparse
 import hmac
+import json
 import re
 import secrets
 import sqlite3
@@ -12,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from .dashboard_import import Previews, post
 from .dashboard_mapping import live
+from .dashboard_reviews import review_plan
 from .coverage import CoverageStatus
 from .history import HistoryError, list_runs, load_run
 from .dashboard_details import action_table, source_links, text
@@ -64,6 +66,50 @@ def runs(store, project, session):
                 raise LookupError
     return options(((rid, f"{stamp[:19].replace('T', ' ')} UTC · {rid[:8]}")
                    for rid, stamp in reversed(entries)), metadata=True)
+
+
+def reviewer_panel(data):
+    notes = "".join(f'<li><strong>{text(note["reviewer"])}</strong> · {text(note["disposition"] or "Note")}'
+                    f'<p>{text(note["note"])}</p></li>' for note in data.get("notes", ()))
+    findings = []
+    for finding in data.get("findings", ()):
+        links = ", ".join(f'{text(c["playbook_id"])} · Action {c["action_id"]} · {text(c["rule_id"])}'
+                          for c in finding["checks"])
+        findings.append(f'<li><strong>{text(finding["id"])}</strong> · {links}</li>')
+    options = []
+    for book in data["playbooks"]:
+        for item in book["decisions"]:
+            if item["result"] == "TRUE":
+                continue
+            key = [book["playbook_id"], item["action_id"], item["rule_id"]]
+            value = escape(json.dumps(key))
+            options.append(f'<label class="choice"><input type="checkbox" name="checks" value="{value}">'
+                           f'{text(key[0])} · Action {key[1]} · {text(key[2])} · {text(item["result"])}</label>')
+    confirmation = ""
+    if options:
+        confirmation = f"""<details><summary>Confirm a finding</summary>
+            <form id="confirm-form">
+              <fieldset><legend>Checks to link to one finding</legend>{''.join(options)}</fieldset>
+              <div class="entry-fields">
+                <label>Finding ID<input name="finding" required></label>
+                <label>Reviewer<input name="reviewer" required></label>
+                <label>Rationale<textarea name="rationale" required></textarea></label>
+              </div>
+              <label class="choice"><input type="checkbox" name="confirmed" required>
+                I verified the finding and its impact. Save a new review with this decision.</label>
+              <button>Confirm and save</button>
+            </form></details>"""
+    return f"""<section class="panel" id="reviewer-panel"><h2>Reviewer decisions</h2>
+        <ul class="records">{''.join(findings)}{notes or '<li>No reviewer notes.</li>'}</ul>
+        <details><summary>Add note</summary>
+          <form class="entry-fields" id="note-form">
+            <label>Reviewer<input name="reviewer" required></label>
+            <label>Disposition<select name="disposition"><option value="">Note</option>
+              <option>open</option><option>accepted</option><option>dismissed</option></select></label>
+            <label>Note<textarea name="note" required></textarea></label>
+            <button>Record note</button>
+          </form>
+        </details>{confirmation}</section>"""
 
 
 def overview(data):
@@ -126,7 +172,8 @@ def overview(data):
         <section class="panel"><div class="heading"><h2>Evidence gaps</h2><p>{len(gaps)} unresolved</p></div>
         <ul class="gaps">{''.join(gap_rows) or '<li>No unresolved checks in this review.</li>'}</ul>
         {skipped_details}</section>
-        {action_table(data)}"""
+        {action_table(data)}
+        {reviewer_panel(data)}"""
 
 
 def review(store, project, session, run_id):
@@ -174,7 +221,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"):
             return self.send_content(403, "Request denied", "text/plain")
         url = urlsplit(self.path)
-        assets = {"/mapping.js": ("mapping.js", "text/javascript"), "/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
+        assets = {"/reviews.js": ("reviews.js", "text/javascript"), "/mapping.js": ("mapping.js", "text/javascript"), "/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
                   "/dashboard.js": ("dashboard.js", "text/javascript")}
         if url.path in assets:
             filename, kind = assets[url.path]
@@ -182,7 +229,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("X-Dashboard-Token", "").encode(),
                                    self.server.token.encode()):
             return self.send_content(403, "Open the dashboard using its launch link.", "text/plain")
-        endpoints = {"/live": (live, ("project", "session")), "/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
+        endpoints = {"/plan": (review_plan, ("project", "session", "base")), "/live": (live, ("project", "session")), "/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
                      "/runs": (runs, ("project", "session")), "/review": (review, ("project", "session", "run"))}
         if url.path not in endpoints:
             return self.send_content(404, "Unavailable", "text/plain")
@@ -202,7 +249,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self.send_content(409, "Damaged archive.", "text/plain")
         except (LookupError, ValueError, OSError):
             return self.send_content(404, "Project, session or review unavailable.", "text/plain")
-        self.send_content(200, content, "application/json" if url.path == "/live" else "text/html")
+        self.send_content(200, content, "application/json" if url.path in ("/live", "/plan") else "text/html")
 
 
 def create_server(root, port=0):

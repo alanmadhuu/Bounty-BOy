@@ -81,7 +81,26 @@ class SavedRun:
     notes: tuple[dict, ...]
 
 
-def _save(store, project, data, installed, selected, applicable_actions, findings):
+def _submission(db, submission, *, readonly=False):
+    if submission is None:
+        return None
+    key, fingerprint = submission
+    if not readonly:
+        db.execute("""CREATE TABLE IF NOT EXISTS review_submissions (
+        key TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, run_id TEXT NOT NULL REFERENCES review_runs(id))""")
+    saved = db.execute("SELECT fingerprint, run_id FROM review_submissions WHERE key=?", (key,)).fetchone()
+    if saved and saved[0] != fingerprint:
+        raise HistoryError("Submission already used for another request")
+    return saved[1] if saved else None
+
+
+def _record_submission(db, submission, run_id):
+    if submission is not None:
+        db.execute("INSERT INTO review_submissions VALUES (?, ?, ?)", (*submission, run_id))
+
+
+def _save(store, project, data, installed, selected, applicable_actions, findings, *,
+          submission=None, note=None):
     books = tuple(installed)
     policies = [_policy(book) for book in books]
     scopes = {key: sorted(set(ids)) for key, ids in (applicable_actions or {}).items()}
@@ -100,12 +119,18 @@ def _save(store, project, data, installed, selected, applicable_actions, finding
     created_at = datetime.now(timezone.utc).isoformat()
     with store.open(project) as db:
         ensure_history_tables(db)
+        previous = _submission(db, submission)
+        if previous:
+            return previous
         db.execute("INSERT OR IGNORE INTO review_snapshots VALUES (?, ?)", (digest, snapshot))
         if db.execute("SELECT payload FROM review_snapshots WHERE digest=?", (digest,)).fetchone()[0] != snapshot:
             raise HistoryError("Stored snapshot digest mismatch")
         db.execute("INSERT INTO review_runs VALUES (?, ?, ?, ?, ?, ?, ?)",
                    (run_id, data["session"]["session_id"], created_at, digest,
                     ENGINE_VERSION, encoded, _digest(encoded)))
+        if note is not None:
+            _insert_note(db, run_id, *note)
+        _record_submission(db, submission, run_id)
     return run_id
 
 
@@ -243,19 +268,26 @@ def compare_runs(store, project, before_id, after_id):
     return Comparison(before.snapshot_digest == after.snapshot_digest, changed, rules, results, coverage)
 
 
-def add_review_note(store, project, run_id, reviewer, note, *, disposition=None):
+def _insert_note(db, run_id, reviewer, note, disposition):
     for field, value in (("reviewer", reviewer), ("review note", note)):
         if not approved_text(field, value).strip():
             raise ValueError(f"{field} is required")
     if disposition is not None:
         validate_name(disposition, "disposition")
+    db.execute("""INSERT INTO review_notes(run_id, recorded_at, reviewer, note, disposition)
+                  VALUES (?, ?, ?, ?, ?)""",
+               (run_id, datetime.now(timezone.utc).isoformat(), reviewer, note, disposition))
+
+
+def add_review_note(store, project, run_id, reviewer, note, *, disposition=None, submission=None):
     with store.open(project) as db:
         ensure_history_tables(db)
         if not db.execute("SELECT 1 FROM review_runs WHERE id=?", (run_id,)).fetchone():
             raise HistoryError("Review run not found")
-        db.execute("""INSERT INTO review_notes(run_id, recorded_at, reviewer, note, disposition)
-                      VALUES (?, ?, ?, ?, ?)""",
-                   (run_id, datetime.now(timezone.utc).isoformat(), reviewer, note, disposition))
+        if _submission(db, submission):
+            return
+        _insert_note(db, run_id, reviewer, note, disposition)
+        _record_submission(db, submission, run_id)
 
 
 def restore_run(source, target, project, run_id):

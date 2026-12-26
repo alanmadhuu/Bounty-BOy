@@ -3,6 +3,7 @@
 import sqlite3
 import re
 from collections import defaultdict
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 
 from .storage import validate_name
@@ -167,15 +168,26 @@ def add_evidence(store, project, session_id, import_id, position, control, sourc
         return _insert_evidence(db, session_id, import_id, position, control, source_label, summary)
 
 
-def inventory(store, project, session_id, *, readonly=False):
-    """Return a consistent snapshot with source references and manual coverage."""
-    from .regression import output_digest
-
+@contextmanager
+def _inventory_connection(store, project, readonly):
     with store.open(project, readonly=readonly) as db:
         if not readonly:
             ensure_schema(db)
         elif db.execute("PRAGMA user_version").fetchone()[0] != 8:
-            raise ValueError("Expected current schema")
+            # Preview older projects without migrating the source database.
+            with closing(sqlite3.connect(":memory:")) as copy:
+                db.backup(copy)
+                ensure_schema(copy)
+                yield copy
+            return
+        yield db
+
+
+def inventory(store, project, session_id, *, readonly=False):
+    """Return a consistent snapshot with source references and manual coverage."""
+    from .regression import output_digest
+
+    with _inventory_connection(store, project, readonly) as db:
         db.row_factory = sqlite3.Row
         session = db.execute("SELECT * FROM session_log WHERE session_id=?",
                              (session_id,)).fetchone()

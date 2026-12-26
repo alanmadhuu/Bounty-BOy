@@ -49,8 +49,11 @@ async function load(start, preferred = {}) {
   } catch {
     if (current === generation) message.textContent = "Dashboard unavailable. Reload to retry.";
   } finally {
-    if (current === generation && start < 2 && typeof document.dispatchEvent === "function") {
-      document.dispatchEvent(new Event("selection-ready"));
+    if (current === generation && typeof document.dispatchEvent === "function") {
+      document.dispatchEvent(new Event("review-ready"));
+      if (start < 2) {
+        document.dispatchEvent(new Event("selection-ready"));
+      }
     }
   }
 }

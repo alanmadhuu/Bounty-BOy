@@ -8,6 +8,7 @@
   <script defer src="/dashboard.js"></script>
   <script defer src="/imports.js"></script>
   <script defer src="/mapping.js"></script>
+  <script defer src="/reviews.js"></script>
 </head>
 <body>
   <nav><div><b>BountyBoy</b><span>Sessions and reviews</span></div></nav>
@@ -114,6 +115,19 @@
         </details>
       </div>
     </details>
+    <details class="panel" id="review-tools" hidden>
+      <summary>Run a review</summary>
+      <div class="review-options">
+        <button id="fresh-review">Preview live session</button>
+        <button id="rerun-review">Preview saved snapshot</button>
+      </div>
+      <form id="run-form" hidden>
+        <p id="review-scope"></p>
+        <fieldset><legend>Playbooks</legend><div id="review-policies"></div></fieldset>
+        <button>Save new review</button>
+      </form>
+    </details>
+    <p id="review-feedback" role="status"></p>
     <p id="feedback" role="status"></p>
     <p id="message" role="status">Loading projects…</p>
     <main id="overview"></main>

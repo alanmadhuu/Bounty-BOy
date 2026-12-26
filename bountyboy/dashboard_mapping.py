@@ -12,29 +12,7 @@ from .storage import validate_name
 
 def live(store, project, session):
     validate_name(session, "session ID")
-    with store.open(project, readonly=True) as db:
-        version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 2:
-            row = db.execute("SELECT role FROM session_log WHERE session_id=?", (session,)).fetchone()
-            if not row:
-                raise ValueError("Unknown session")
-            steps = db.execute("SELECT position+1, note, skipped FROM steps WHERE session_id=? ORDER BY position",
-                               (session,)).fetchall()
-            data = {"project": project, "session": {"session_id": session, "role": row[0]},
-                    "manual_actions": [{"action_id": n, "note": note, "applicable": None}
-                                       for n, note, skipped in steps if not skipped],
-                    "unvisited": [note for _, note, skipped in steps if skipped],
-                    "context": {}, "observations": [
-                        dict(zip(("import_id", "position", "origin", "method", "route", "status"), capture),
-                             app_version=None, action_id=None, required_cases=[], evidence=[], context={})
-                        for capture in db.execute(
-                            """SELECT r.import_id, r.position, r.origin, r.method, r.route, r.status
-                               FROM records r JOIN imports i ON i.id=r.import_id
-                               WHERE i.session_id=? ORDER BY r.import_id, r.position""", (session,))]}
-        elif version != 8:
-            raise ValueError("Session requires migration")
-    if version == 8:
-        data = inventory(store, project, session, readonly=True)
+    data = inventory(store, project, session, readonly=True)
     mapping = reconciliation_from_inventory(data)
     result = asdict(mapping)
     result["context"] = data["context"]

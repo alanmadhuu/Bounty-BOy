@@ -88,3 +88,13 @@ a { color: #154f97; text-underline-offset: 3px; }
 #live details { margin-top: 18px; }
 #live details > summary { font-weight: 600; }
 #live select { max-width: 100%; }
+
+#review-tools > summary, #reviewer-panel summary { font-weight: 650; color: #154f97; }
+.review-options { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+#review-scope { white-space: pre-line; margin: 14px 0; }
+#review-feedback:empty { display: none; }
+#review-feedback { margin-top: 14px; }
+#review-tools fieldset, #reviewer-panel fieldset { border: 1px solid #d8e1ec; border-radius: 8px; margin: 14px 0; }
+#review-tools .choice, #reviewer-panel .choice { display: flex; align-items: baseline; gap: 8px; margin: 10px 0; }
+#reviewer-panel input:not([type="checkbox"]), #reviewer-panel textarea { width: 100%; display: block; padding: 10px; border: 1px solid #bccadd; border-radius: 7px; font: inherit; margin-top: 6px; }
+#reviewer-panel details { margin-top: 14px; }

@@ -28,7 +28,7 @@ Run the following from the project root. Replace projects with the directory con
 
 The first available project, session and most recent run load automatically. Select a coverage status to filter the playbook list. Select it again to clear the filter.
 
-Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js tests/dashboard-mapping.test.js`.
+Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js tests/dashboard-mapping.test.js tests/dashboard-reviews.test.js`.
 
 In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select the result to jump to its explanation. Select an import position or evidence number to inspect the archived record. The result and coverage filters operate independently.
 
@@ -43,3 +43,9 @@ The dashboard writes projects, sessions and approved imports. Saved reviews rema
 Open Live session. Select a visited action, its capture sources, applicability and application version. Confirm grouping when adding a second source. Possible overlaps are suggestions. A missing capture stays visible until a source is linked.
 
 Set the session build and environment. Choose a mapped source, add required case IDs and attach documentation for the mapped version. Select a matching local suite output by its filename stem. The dashboard checks the project, session, capture, role, build, environment and version before attaching it. For conflicting results, select the evidence to supersede and the replacement, then enter the reviewer and rationale.
+
+### Run a review and record decisions
+
+Open Run a review. Preview the live session or the selected saved snapshot. Check the scope and playbook versions, then select the playbooks and save. If the inputs change, preview again.
+
+Use Reviewer decisions to add a note to the selected run. To confirm a finding, select the checks, enter the finding ID, reviewer and rationale, and explicitly confirm the impact. Confirmation creates a new review on the same snapshot. Reruns preserve earlier reviews and require a new confirmation.

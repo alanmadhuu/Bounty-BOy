@@ -29,3 +29,9 @@ The 212 Python tests and three JavaScript tests passed. The demo export yielded 
 The live session view supports explicit mapping, overlap inspection, version binding, required cases, documentation, verified suite outputs and conflict resolution. Saved reviews remain separate.
 
 All 215 Python tests and four JavaScript tests passed. Import A, retry A and import A+B produced two imports. Grouped A retained both source references and B stayed separate. Invalid origin, method, route, session, version and build checks passed. A second project stayed byte-for-byte unchanged. An unrelated pass, missing output and altered output left the review incomplete. Duplicate suite imports returned the original evidence ID. Conflict resolution retained the reviewer and rationale. The manual browser walkthrough remains open.
+
+## Module 10E
+
+The dashboard previews scope and policy versions, runs selected playbooks, reruns saved snapshots and records notes and explicit confirmations. A confirmation creates a new run with the original snapshot and reviewer rationale. Submission IDs prevent duplicate writes.
+
+All 225 Python tests and five JavaScript tests passed. Four concurrent submissions created one review. Repeated notes and confirmations were stored once. Two linked checks counted as one confirmed finding. A rerun preserved the previous decision and note. Missing, passing, failing, stale and conflicting CSRF evidence produced the expected outcomes. Previewing a new session left its database unchanged. A failed note write rolled back confirmation. Manual graphical verification remains open.
