@@ -6,4 +6,8 @@ Modules 1–9 and hardening checks are complete. The existing Git history starts
 
 A fresh export of the Git index on Windows with Python 3.14.5, PyYAML 6.0.5 and pytest 9.2.0 passed all 194 tests in 11.15 seconds. The CLI created a loopback demo project and its SQLite database. Git ignored sample database, credential, export, report and environment paths.
 
-Next up is Module 10A. Read-only storage and history support exist. Project selection, the review interface and graphical verification remain open. See DEVELOPMENT_PLAN.md and DASHBOARD_PLAN.md.
+## Module 10A
+
+The loopback dashboard offers project, session and saved-run selection, coverage filters and a read-only overview. The Python suite passed 198 tests. The Node selection test passed with a delayed response after a project switch. Both release visits matched their JSON coverage counts, review items and findings. Database files were byte-for-byte identical before and after viewing.
+
+The first visit showed partial coverage and two review items. The second showed full coverage and zero review items. Both had zero confirmed findings. Manual graphical and keyboard checks remain open. Module 10B covers evidence details.
