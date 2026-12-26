@@ -41,3 +41,7 @@ All 225 Python tests and five JavaScript tests passed. Four concurrent submissio
 History, offline replay, comparisons and Markdown and JSON previews and exports are available. All 228 Python tests and six JavaScript tests passed. The first visit replayed after the second, after a live mapping change and after removal of the local suite output. Both report formats matched the first visit fixtures. A changed rule preserved the original review and notes. Tests covered failed playbooks, special characters, cross-project rejection, stale previews, explicit replacement and rollback after a failed second write.
 
 A temporary copy of the release project reproduced both visits. All four exports matched the original files byte-for-byte. The first visit retained two review items and the second had zero. Both had zero confirmed findings. The database remained unchanged. Manual graphical and keyboard checks remain open.
+
+## Dashboard release exercise
+
+The graphical workflow and two-visit report checks passed. See RELEASE_NOTES.md for the recorded keyboard checks, mobile layout fix and remaining accessibility and offline checks.

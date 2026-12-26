@@ -36,3 +36,34 @@ The offline review workflow passed with live loopback traffic captured by Burp S
 The computer-use tools could see the Burp Chromium window but could not attach to it. The in-app browser timed out. The initial sandboxed listener was unreachable from Burp. A new loopback listener allowed the text client to follow one link at a time through Burp. The failed attempt was excluded from both exports. The two temporary demo servers were stopped after verification.
 
 The results cover the local demo and the tested workflow. A graphical click-through remains outstanding if required for release sign-off.
+
+## Dashboard release exercise · 26 December 2026
+
+Tested the dashboard at 5a777e8 and the responsive CSS adjustment in this release. Windows, Python 3.14.5, Burp Suite Community 2026.11.1, CSRF v2, engine 1.0, local SettingsDemo v2.0, build-2, member role. The local browser and Burp capture steps used separate clients. The in-app browser reached Settings with Tab and Enter and Profile by clicking the link. A loopback HTTP client sent the two visits through Burp Proxy. Burp HTTP history showed four HTTP 200 responses. Save items produced two Base64 XML exports outside project storage.
+
+The dashboard created projects A and B and recorded Settings and Profile with Billing skipped. The first XML was previewed and saved twice. Both submissions returned import 1 with two accepted captures and zero exclusions or unreadable records. Project B stayed empty. The local suite generated its sanitized results using the SettingsDemo fixture. The dashboard attached documentation and a passing result to Settings on the first visit and to both actions on the second.
+
+| Check | Expected | Observed |
+|---|---|---|
+| First visit | Partial, two review items, no findings | Partial, two items, zero findings. Settings TRUE with evidence 1 and 2. Both Profile checks UNKNOWN at 1/2. |
+| Repeat | Same decisions | Both first-visit runs had identical playbook results. |
+| Second visit | Full coverage, no review items | All four checks TRUE, zero review items and zero findings. |
+| Comparison and replay | Separate visits and original first results | Side-by-side comparison displayed both visits. The original first run replayed after the second. |
+| Exports | Both formats match each selected archive | All four files matched the archive renderings byte-for-byte. CLI replay agreed on coverage and counts. |
+| Privacy and integrity | No planted values or cross-project data | Project files passed the marker scan. SQLite integrity and foreign-key checks passed. B had no sessions, evidence or reports. |
+
+The offline verification process rejected socket operations with a Python audit hook. The dashboard used loopback with the host network still connected. Both temporary servers were stopped. The 20,000-record service preview took 0.796 seconds. A separate traced run peaked at 14.14 MiB of Python allocations across the client and service. Browser responsiveness at that volume remains unmeasured.
+
+### Graphical and keyboard checks
+
+The in-app browser walkthrough covered project and session creation, import, mapping, evidence, review, comparison, replay and export. Tab and Enter opened project and review controls, submitted a repeat review, toggled a coverage filter and exported reports. The Profile source link moved focus to capture 1/2. The first launch required a reload after fragment navigation. A second review preview needed a retry using the visible button.
+
+Screenshots inspected in the chat showed the first review at 1024 pixels, side-by-side comparison at 1440 pixels and the coverage filter at 390 pixels. The mobile table split headings mid-word. The CSS adjustment fixed the headings and kept horizontal scrolling inside the action table. The viewport was restored. Screenshots were inspected in the chat and were not saved as standalone files.
+
+All 228 Python tests and six JavaScript tests passed after the CSS change. The workflow passed. A full keyboard-only walkthrough, dedicated screen reader, actual 200% browser zoom and network isolation for the entire browser session remain pending. The half-width viewport check covered reflow only.
+
+### Dashboard run references
+
+- First visit a45efb73c4134365968f758af9f73e81 · [Markdown](release-check-20261226/dashboard/live/a/reports/first.md) · [JSON](release-check-20261226/dashboard/live/a/reports/first.json)
+- Repeat a5a47e604781426b944365e630e1503e
+- Second visit 624043fd302a485fbb75739536ae1c13 · [Markdown](release-check-20261226/dashboard/live/a/reports/second.md) · [JSON](release-check-20261226/dashboard/live/a/reports/second.json)

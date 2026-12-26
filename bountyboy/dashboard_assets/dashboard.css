@@ -109,3 +109,29 @@ a { color: #154f97; text-underline-offset: 3px; }
 .visit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 16px; }
 .visit-columns section { padding: 16px; background: #f6f9fd; border-radius: 8px; }
 #comparison h3 { font-size: 15px; margin: 16px 0 6px; }
+
+#report-name {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #bccadd;
+  border-radius: 7px;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  #coverage, #actions { table-layout: fixed; font-size: 13px; }
+  #coverage { min-width: 280px; }
+  #actions { min-width: 400px; }
+  #coverage th, #coverage td, #actions th, #actions td { padding: 8px 3px; }
+  #coverage thead, #actions thead { font-size: 12px; }
+  #coverage thead th:first-child { width: 23%; }
+  #coverage thead th:nth-child(2) { width: 30%; }
+  #coverage thead th:nth-child(3) { width: 25%; }
+  #actions thead th:nth-child(3) { width: 18%; }
+  #actions thead th:nth-child(4) { width: 28%; }
+  #actions td, #actions th { overflow-wrap: anywhere; }
+  #coverage td, #coverage th { overflow-wrap: anywhere; }
+  #coverage thead th { overflow-wrap: normal; font-size: 11px; }
+  #actions thead th { font-size: 11px; }
+}
