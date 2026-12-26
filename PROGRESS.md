@@ -35,3 +35,9 @@ All 215 Python tests and four JavaScript tests passed. Import A, retry A and imp
 The dashboard previews scope and policy versions, runs selected playbooks, reruns saved snapshots and records notes and explicit confirmations. A confirmation creates a new run with the original snapshot and reviewer rationale. Submission IDs prevent duplicate writes.
 
 All 225 Python tests and five JavaScript tests passed. Four concurrent submissions created one review. Repeated notes and confirmations were stored once. Two linked checks counted as one confirmed finding. A rerun preserved the previous decision and note. Missing, passing, failing, stale and conflicting CSRF evidence produced the expected outcomes. Previewing a new session left its database unchanged. A failed note write rolled back confirmation. Manual graphical verification remains open.
+
+## Module 10F
+
+History, offline replay, comparisons and Markdown and JSON previews and exports are available. All 228 Python tests and six JavaScript tests passed. The first visit replayed after the second, after a live mapping change and after removal of the local suite output. Both report formats matched the first visit fixtures. A changed rule preserved the original review and notes. Tests covered failed playbooks, special characters, cross-project rejection, stale previews, explicit replacement and rollback after a failed second write.
+
+A temporary copy of the release project reproduced both visits. All four exports matched the original files byte-for-byte. The first visit retained two review items and the second had zero. Both had zero confirmed findings. The database remained unchanged. Manual graphical and keyboard checks remain open.

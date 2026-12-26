@@ -28,7 +28,7 @@ Run the following from the project root. Replace projects with the directory con
 
 The first available project, session and most recent run load automatically. Select a coverage status to filter the playbook list. Select it again to clear the filter.
 
-Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js tests/dashboard-mapping.test.js tests/dashboard-reviews.test.js`.
+Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-archive.test.js tests/dashboard-reviews.test.js tests/dashboard-mapping.test.js tests/dashboard-import.test.js tests/dashboard-selection.test.js`.
 
 In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select the result to jump to its explanation. Select an import position or evidence number to inspect the archived record. The result and coverage filters operate independently.
 
@@ -49,3 +49,9 @@ Set the session build and environment. Choose a mapped source, add required case
 Open Run a review. Preview the live session or the selected saved snapshot. Check the scope and playbook versions, then select the playbooks and save. If the inputs change, preview again.
 
 Use Reviewer decisions to add a note to the selected run. To confirm a finding, select the checks, enter the finding ID, reviewer and rationale, and explicitly confirm the impact. Confirmation creates a new review on the same snapshot. Reruns preserve earlier reviews and require a new confirmation.
+
+### History, comparison and reports
+
+Select a saved run and open History, comparison and reports. Replay checks the archived inputs and decisions offline. Compare with another run in the same session to see rule and decision changes. Different sessions appear side by side with their own action labels and references.
+
+Enter a report name, select a format and preview the reports. Export writes into the selected project's reports directory. Existing filenames require explicit replacement approval. Preview again if the review or target files change.

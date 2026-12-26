@@ -184,8 +184,8 @@ def load_run(store, project, run_id, *, readonly=False):
                     tuple(FindingLink(**link) for link in result["findings"]), result["report"], notes)
 
 
-def replay_run(store, project, run_id) -> CoverageReport:
-    run = load_run(store, project, run_id)
+def replay_run(store, project, run_id, *, readonly=False) -> CoverageReport:
+    run = load_run(store, project, run_id, readonly=readonly)
     if run.engine_version != ENGINE_VERSION:
         raise HistoryError("Saved run requires a different engine version")
     books = [validate_playbook(policy["definition"]) for policy in run.policies]
@@ -247,9 +247,9 @@ def _comparison_inputs(run):
     return policies, rules, decisions, statuses
 
 
-def compare_runs(store, project, before_id, after_id):
-    before = load_run(store, project, before_id)
-    after = load_run(store, project, after_id)
+def compare_runs(store, project, before_id, after_id, *, readonly=False):
+    before = load_run(store, project, before_id, readonly=readonly)
+    after = load_run(store, project, after_id, readonly=readonly)
     if before.session_id != after.session_id:
         raise HistoryError("Compare runs from the same session")
     old_books, old_rules, old_results, old_status = _comparison_inputs(before)

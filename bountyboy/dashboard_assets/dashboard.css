@@ -98,3 +98,14 @@ a { color: #154f97; text-underline-offset: 3px; }
 #review-tools .choice, #reviewer-panel .choice { display: flex; align-items: baseline; gap: 8px; margin: 10px 0; }
 #reviewer-panel input:not([type="checkbox"]), #reviewer-panel textarea { width: 100%; display: block; padding: 10px; border: 1px solid #bccadd; border-radius: 7px; font: inherit; margin-top: 6px; }
 #reviewer-panel details { margin-top: 14px; }
+
+#archive-tools > summary { color: #154f97; font-weight: 650; }
+#archive-tools .review-options { align-items: end; }
+#archive-tools .review-options label { flex: 1; min-width: min(100%, 260px); }
+#archive-tools pre { max-height: 420px; overflow: auto; white-space: pre-wrap; background: #f3f6fa; padding: 16px; border-radius: 8px; }
+#archive-tools details, #archive-tools p, #comparison { margin-top: 14px; }
+#archive-tools .choice:not([hidden]) { display: flex; gap: 8px; margin: 12px 0; }
+#archive-status:empty { display: none; }
+.visit-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 16px; }
+.visit-columns section { padding: 16px; background: #f6f9fd; border-radius: 8px; }
+#comparison h3 { font-size: 15px; margin: 16px 0 6px; }

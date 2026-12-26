@@ -107,3 +107,58 @@ class ProjectStore:
             finally:
                 Path(output.name).unlink(missing_ok=True)
             return target
+
+    def report_targets(self, project_id, name, documents):
+        folder = self._directory(project_id) / "reports"
+        stem = validate_name(name, "report name")
+        targets = []
+        for ext in documents:
+            if ext not in ("md", "json"):
+                raise ValueError("Invalid report extension")
+            target = folder / (stem + "." + ext)
+            if target.is_symlink() or target.is_junction() or (target.exists() and not target.is_file()):
+                raise ValueError("Invalid report target")
+            targets.append(target)
+        return tuple(targets)
+
+    def export_report_set(self, project_id, name, documents, *, approved):
+        """Stage the complete set and restore previous files on a failed publish."""
+        with self.open(project_id):
+            targets = self.report_targets(project_id, name, documents)
+            if any(path.exists() and path.name not in approved for path in targets):
+                raise FileExistsError("Choose whether to replace existing reports")
+            staged, backups, published = {}, {}, []
+            try:
+                for target, content in zip(targets, documents.values()):
+                    payload = approved_text("report content", content).encode("utf-8")
+                    with NamedTemporaryFile(dir=target.parent, delete=False) as output:
+                        staged[target] = Path(output.name)
+                        output.write(payload)
+                        output.flush()
+                        os.fsync(output.fileno())
+                for target in targets:
+                    if target.exists():
+                        if target.name not in approved:
+                            raise FileExistsError(target.name)
+                        with NamedTemporaryFile(dir=target.parent, delete=False) as backup:
+                            original = Path(backup.name)
+                        try:
+                            os.replace(target, original)
+                        except BaseException:
+                            original.unlink(missing_ok=True)
+                            raise
+                        backups[target] = original
+                    os.replace(staged[target], target)
+                    published.append(target)
+            except BaseException:
+                for target in reversed(published):
+                    target.unlink(missing_ok=True)
+                for target, backup in backups.items():
+                    os.replace(backup, target)
+                raise
+            finally:
+                for path in staged.values():
+                    path.unlink(missing_ok=True)
+            for backup in backups.values():
+                backup.unlink(missing_ok=True)
+            return targets

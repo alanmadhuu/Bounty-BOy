@@ -151,9 +151,7 @@ def markdown(data):
     return "\n".join(lines) + "\n"
 
 
-def export_reports(store, project, run, name, format="both"):
-    if run.snapshot["project"] != project:
-        raise ValueError("Review belongs to another project")
+def report_documents(run, format="both"):
     if format not in ("md", "json", "both"):
         raise ValueError("Expected md, json or both")
     data = report_data(run)
@@ -164,5 +162,12 @@ def export_reports(store, project, run, name, format="both"):
         documents["json"] = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     for text in documents.values():
         approved_text("report content", text)
+    return documents
+
+
+def export_reports(store, project, run, name, format="both"):
+    if run.snapshot["project"] != project:
+        raise ValueError("Review belongs to another project")
+    documents = report_documents(run, format)
     return tuple(store.export_report(project, name, text, extension=ext)
                  for ext, text in documents.items())

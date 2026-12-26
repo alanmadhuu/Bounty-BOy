@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .dashboard_archive import compare, documents, history, replay
 from .dashboard_import import Previews, post
 from .dashboard_mapping import live
 from .dashboard_reviews import review_plan
@@ -221,21 +222,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"):
             return self.send_content(403, "Request denied", "text/plain")
         url = urlsplit(self.path)
-        assets = {"/reviews.js": ("reviews.js", "text/javascript"), "/mapping.js": ("mapping.js", "text/javascript"), "/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
-                  "/dashboard.js": ("dashboard.js", "text/javascript")}
+        assets = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css")}
+        for script in ("dashboard.js", "imports.js", "mapping.js", "reviews.js", "archive.js"):
+            assets["/" + script] = (script, "text/javascript")
         if url.path in assets:
             filename, kind = assets[url.path]
             return self.send_content(200, (ASSETS / filename).read_text(encoding="utf-8"), kind)
         if not hmac.compare_digest(self.headers.get("X-Dashboard-Token", "").encode(),
                                    self.server.token.encode()):
             return self.send_content(403, "Open the dashboard using its launch link.", "text/plain")
-        endpoints = {"/plan": (review_plan, ("project", "session", "base")), "/live": (live, ("project", "session")), "/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
+        endpoints = {"/history": (history, ("project",)),
+                     "/replay": (replay, ("project", "session", "run")),
+                     "/compare": (compare, ("project", "session", "run", "other_session", "other")),
+                     "/documents": (documents, ("project", "session", "run", "name")),
+                     "/plan": (review_plan, ("project", "session", "base")),
+                     "/live": (live, ("project", "session")), "/scope": (scope, ("project",)),
+                     "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
                      "/runs": (runs, ("project", "session")), "/review": (review, ("project", "session", "run"))}
         if url.path not in endpoints:
             return self.send_content(404, "Unavailable", "text/plain")
         handler, fields = endpoints[url.path]
         try:
-            params = parse_qs(url.query, max_num_fields=3)
+            params = parse_qs(url.query, max_num_fields=5)
             if set(params) != set(fields) or any(len(values) != 1 for values in params.values()):
                 raise LookupError
             content = handler(self.server.store, *(params[key][0] for key in fields))
@@ -249,7 +257,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self.send_content(409, "Damaged archive.", "text/plain")
         except (LookupError, ValueError, OSError):
             return self.send_content(404, "Project, session or review unavailable.", "text/plain")
-        self.send_content(200, content, "application/json" if url.path in ("/live", "/plan") else "text/html")
+        self.send_content(200, content, "application/json" if url.path in ("/live", "/plan", "/history", "/replay", "/compare", "/documents") else "text/html")
 
 
 def create_server(root, port=0):

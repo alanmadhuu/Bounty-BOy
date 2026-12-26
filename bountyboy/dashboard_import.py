@@ -7,6 +7,7 @@ import time
 from threading import Lock
 from urllib.parse import unquote
 
+from .dashboard_archive import export
 from .dashboard_mapping import update
 from .dashboard_reviews import submit
 from .privacy import approved_text
@@ -124,6 +125,8 @@ def dispatch(handler):
             raise ValueError
         number = cache.finish(store, data["reference"], project, session, path == "/save")
         return {"import_id": number}
+    if path == "/export":
+        return export(store, project, session, data)
     if path in ("/run", "/note", "/confirm"):
         return submit(store, project, session, path, data)
     return update(store, project, session, path, data)
@@ -135,7 +138,9 @@ def post(handler):
         result = dispatch(handler)
     except KeyError:
         handler.send_content(409, "Preview expired or selection changed. Preview the file again.", "text/plain")
-    except (FileExistsError, sqlite3.IntegrityError):
+    except FileExistsError:
+        handler.send_content(409, "Name already in use. Preview again and choose whether to replace it.", "text/plain")
+    except sqlite3.IntegrityError:
         handler.send_content(409, "Duplicate name or conflicting record. Check the selection.", "text/plain")
     except (ValueError, TypeError, OSError, sqlite3.Error, OverflowError, RecursionError):
         handler.send_content(400, "Request rejected. Check the inputs, project scope and XML limits.", "text/plain")

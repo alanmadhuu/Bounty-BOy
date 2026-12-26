@@ -9,6 +9,7 @@
   <script defer src="/imports.js"></script>
   <script defer src="/mapping.js"></script>
   <script defer src="/reviews.js"></script>
+  <script defer src="/archive.js"></script>
 </head>
 <body>
   <nav><div><b>BountyBoy</b><span>Sessions and reviews</span></div></nav>
@@ -126,6 +127,31 @@
         <fieldset><legend>Playbooks</legend><div id="review-policies"></div></fieldset>
         <button>Save new review</button>
       </form>
+    </details>
+    <details class="panel" id="archive-tools" hidden>
+      <summary>History, comparison and reports</summary>
+      <p id="archive-status" role="status"></p>
+      <div class="review-options">
+        <button id="replay">Replay selected review</button>
+        <label>Compare with<select id="other-run"></select></label>
+        <button id="compare">Compare reviews</button>
+      </div>
+      <section id="comparison" hidden></section>
+      <form class="entry-fields" id="report-form">
+        <label>Report name<input name="name" id="report-name" maxlength="64" pattern="[a-z0-9][a-z0-9_-]*" required></label>
+        <label>Export format<select id="report-format">
+          <option value="both">Markdown and JSON</option><option value="md">Markdown</option>
+          <option value="json">JSON</option>
+        </select></label>
+        <button>Preview reports</button>
+      </form>
+      <section id="report-preview" hidden>
+        <p id="filenames"></p>
+        <label id="replace-choice" class="choice" hidden><input type="checkbox" id="replace-report">Replace existing reports</label>
+        <button id="export">Export selected formats</button>
+        <details><summary>Markdown</summary><pre id="markdown-preview"></pre></details>
+        <details><summary>JSON</summary><pre id="json-preview"></pre></details>
+      </section>
     </details>
     <p id="review-feedback" role="status"></p>
     <p id="feedback" role="status"></p>
