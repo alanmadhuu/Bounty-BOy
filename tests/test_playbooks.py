@@ -63,7 +63,7 @@ def test_incompatible_csrf_policy(tmp_path, change, error):
     elif change == "extra":
         data["rules"].append(dict(test, id="CSRF-003", condition=test["condition"].copy()))
     elif change == "version":
-        data["version"] = 3
+        data["version"] = 4
     path = tmp_path / "setup.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     with pytest.raises(PlaybookError, match=error):

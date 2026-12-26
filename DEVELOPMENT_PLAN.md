@@ -337,9 +337,9 @@ Document which sanitized fields the current importer retains, what it deliberate
 
 The shared library and published review path are available. The saved matrix now includes evidence requirements. The CLI supports manual checkpoints, reviewer verdicts, source-bound local evidence intake and a persistent queue. See README.md for commands and PROGRESS.md for test results.
 
-The remaining work is to verify citation targets, define a revision path for CSRF beyond version 2, test simulated evidence rejection across all confirmation paths and verify reviewer identity beyond local labels. The queue covers unresolved rule checks. Add explicit handling for general gaps and completed checks. Verify restart and cancellation across separate processes and compare dashboard rendering with both exports.
+The 26 December 2026 release exercise passed the automated checks for Modules 12 through 18. See RELEASE_NOTES.md for the results and manual checks still due. The queue includes rule checks and general gaps. Use --include-passed to review resolved checks. CSRF versions 2 and 3 share the same strict rule contract. A new revision requires a new publication.
 
-For Module 18, repeat the release exercise in a clean environment. Record accessibility, privacy, migration, offline behavior and elapsed review time. The automated fixtures cover part of this exercise. Keep optional AI deferred.
+The remaining manual checks cover a complete keyboard-only walkthrough, a screen reader, actual browser zoom and responsiveness with 20,000 records. Keep optional AI deferred.
 
 ### 12. Reusable control knowledge library
 

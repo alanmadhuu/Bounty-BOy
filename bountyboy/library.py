@@ -1,6 +1,7 @@
 """Shared control definitions and explicitly published playbook revisions."""
 
 import json
+import re
 import sqlite3
 from contextlib import closing
 from dataclasses import replace
@@ -17,6 +18,20 @@ def _text(value):
     return approved_text("library", value)
 
 
+def _citation(value):
+    relative, _, anchor = value.partition("#")
+    root = Path(__file__).resolve().parents[1]
+    target = (root / relative).resolve()
+    if not target.is_relative_to(root) or not target.is_file() or target.suffix not in (".md", ".yaml"):
+        raise ValueError("Expected a local knowledge citation")
+    if anchor:
+        headings = (line.lstrip("# ").strip().lower() for line in target.read_text(encoding="utf8").splitlines()
+                    if line.startswith("#"))
+        if not any(re.sub(r"[^a-z0-9 -]", "", heading).replace(" ", "-") == anchor
+                   for heading in headings):
+            raise ValueError("Unknown citation heading")
+
+
 def definition(path):
     data = read_yaml(path)
     _fields(data, ("id", "version", "owner", "citations", "purpose", "assumptions",
@@ -31,6 +46,8 @@ def definition(path):
             raise ValueError(f"Expected at least one {key} entry")
         for item in data[key]:
             _text(item)
+    for citation in data["citations"]:
+        _citation(citation)
     if not isinstance(data["evidence"], dict) or not data["evidence"]:
         raise ValueError("Expected rule evidence requirements")
     for rule, requirement in data["evidence"].items():
@@ -76,6 +93,8 @@ def publish(path, draft, control, revision, reviewer):
         if not row:
             raise ValueError("Unknown or retired knowledge revision")
         knowledge = json.loads(row[0])
+        for citation in knowledge["citations"]:
+            _citation(citation)
         if set(knowledge["evidence"]) != {rule.id for rule in book.rules}:
             raise ValueError("Knowledge evidence must match the playbook rules")
         content = {"knowledge": knowledge, "definition": data, "reviewer": _text(reviewer),
@@ -105,6 +124,8 @@ def published(path, name, version):
     if not row:
         raise ValueError("Unknown, unapproved or retired publication")
     content = json.loads(row[0])
+    if (content["definition"]["id"], content["definition"]["version"]) != (name, version):
+        raise ValueError("Publication identity mismatch")
     return replace(validate_playbook(content["definition"]), publication=row[0])
 
 

@@ -59,19 +59,21 @@ def test_shared_library(tmp_path, capsys, monkeypatch):
     call("checkpoint", *args, *work, "completed", "Missing result", "request3",
          "--verdict", "INCONCLUSIVE")
     saved = load_run(store, "alpha", runs["alpha"])
-    assert len(saved.tasks[0]["events"]) == 3
+    assert len(next(task for task in saved.tasks if task["task"] == work[0])["events"]) == 3
     from bountyboy.reports import report_documents
     for document in report_documents(saved).values():
         assert "INCONCLUSIVE" in document
     draft.write_text(DRAFT.read_text().replace("version: 1", "version: 2"))
     call("register", path, draft)
     revision = tmp_path / "revision.yaml"
-    revision.write_text(BOOK.read_text().replace("id: csrf", "id: csrf-review").replace("version: 2", "version: 3"))
+    revision.write_text(BOOK.read_text().replace("version: 2", "version: 3"))
     call("publish", path, revision, "csrf-control", 2, "reviewer")
-    assert library.published(path, "csrf-review", 3).version == 3
+    assert library.published(path, "csrf", 3).version == 3
+    revised = json.loads(call("review", "alpha", "visit", "--published", path, "csrf", 3).split("\n", 1)[1])
+    assert load_run(store, "alpha", revised["run_id"]).policies[0]["publication"]["knowledge"]["version"] == 2
     call("retire-control", path, "csrf-control", 2)
     with pytest.raises(ValueError, match="retired"):
-        library.published(path, "csrf-review", 3)
+        library.published(path, "csrf", 3)
     draft.write_text("invalid")
     call("retire", path, "csrf", 2)
     with pytest.raises(ValueError, match="retired"):
@@ -83,6 +85,14 @@ def test_shared_library(tmp_path, capsys, monkeypatch):
         replay_run(store, name, run_id)
     assert "Local control" not in str(load_run(store, "beta", runs["beta"]))
     assert b"Local control" not in path.read_bytes()
+
+
+@pytest.mark.parametrize("target", ["missing.md", "DEVELOPMENT_PLAN.md#missing", "../outside.md"])
+def test_invalid_citation(tmp_path, target):
+    draft = tmp_path / "draft.yaml"
+    draft.write_text(DRAFT.read_text().replace("DEVELOPMENT_PLAN.md#6-csrf-control-review", target))
+    with pytest.raises(ValueError, match="citation"):
+        library.register(tmp_path / "library.db", draft)
 
 
 def test_missing_citations(tmp_path):

@@ -23,3 +23,11 @@ Resolve an omitted documentation version inside the evidence write transaction u
 Use a separate SQLite library for registered knowledge and published playbooks. YAML drafts remain editable. Registration copies the definition once per ID and version. Publication binds a validated rule set to one knowledge revision and records the reviewer. Archive the approved inputs with each published review. Keep the existing direct YAML path for compatibility.
 
 Use project-local tasks keyed by run, playbook, action and rule. Preserve task events separately from coverage. A request ID makes retries idempotent. Reviewer ownership uses local labels. New evidence requires a fresh review. A verified local suite failure and documented impact are required for a confirmed task verdict.
+
+## Release checks for Modules 12 through 18
+
+Validate local Markdown and YAML citation paths and heading anchors at registration and publication. Accept CSRF v3 with the same required facts and rule semantics as v2. Keep historical replay independent of current publication status.
+
+New saved confirmations require a FALSE decision linked to a verified failing local suite result. The CLI requires reviewer and impact. The dashboard requires explicit confirmation and rationale. A checkpoint verdict also requires the matching evidence ID and impact. The saved archive preserves prior decisions for replay.
+
+Bind the queue to the reviewer label and a digest of the local Windows username or effective Unix UID. Preserve the binding on restore. This identifies a local account. People sharing an account can use the same reviewer label. General gaps get stable run-local identifiers. Passed checks are optional.

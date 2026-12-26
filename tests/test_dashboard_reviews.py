@@ -55,11 +55,43 @@ def test_duplicate_review_and_note(service):
     assert files(server) == before
 
 
+def verified_failure(server, post):
+    post("/context", {**OWNER, "build": "build-2", "environment": "local"})
+    target = {**OWNER, "source": [1, 1]}
+    post("/cases", {**target, "cases": ["settings-form"]})
+    result = RegressionRun("fail", "settings-form", "local_suite", "build-2", "local", "member",
+                           datetime.now(timezone.utc), "fail", "2.0", "fail", "Result")
+    write_suite_output(server.store, "alpha", "visit", 1, 1, result)
+    post("/result", {**target, "reference": "fail"})
+
+
+@pytest.mark.parametrize("origin", ["synthetic", "local_demo"])
+def test_simulation_rejected(service, origin):
+    server, post = service
+    upload(post, A)
+    post("/map", mapping([1, 1]))
+    post("/context", {**OWNER, "build": "build-2", "environment": "local"})
+    post("/cases", {**OWNER, "source": [1, 1], "cases": ["settings-form"]})
+    result = RegressionRun("fail", "settings-form", origin, "build-2", "local", "member",
+                           datetime.now(timezone.utc), "fail", "2.0", "fail", "Simulation")
+    args = (server.store, "alpha", "visit", 1, 1, result)
+    write_suite_output(*args)
+    import_run(*args)
+    first = post("/run", request_data(server))["run"]
+    data = {**OWNER, "run": first, "submission": uuid4().hex, "reviewer": "reviewer",
+            "finding": "finding-1", "rationale": "Reviewed impact", "confirmed": True,
+            "checks": [["csrf", 1, "CSRF-002"]]}
+    before = files(server)
+    post("/confirm", data, 400)
+    assert files(server) == before
+
+
 def test_confirmation_and_rerun(service):
     server, post = service
     upload(post, A)
     post("/map", mapping([1, 1]))
     post("/map", {**mapping(action=2), "applicable": False})
+    verified_failure(server, post)
     first = post("/run", request_data(server))["run"]
     original = load_run(server.store, "alpha", first)
     assert original.report["review_items"] == 2 and original.report["confirmed_findings"] == 0
@@ -71,11 +103,13 @@ def test_confirmation_and_rerun(service):
     post("/confirm", {**confirmation, "confirmed": True, "rationale": ""}, 400)
     post("/confirm", {**confirmation, "confirmed": True, "checks": [["csrf", 2, "CSRF-001"]]}, 400)
     assert len(list_runs(server.store, "alpha", "visit")) == 1
+    post("/confirm", {**confirmation, "confirmed": True}, 400)
+    confirmation["checks"] = [["csrf", 1, "CSRF-002"]]
     confirmed = post("/confirm", {**confirmation, "confirmed": True})["run"]
     assert post("/confirm", {**confirmation, "confirmed": True})["run"] == confirmed
     saved = load_run(server.store, "alpha", confirmed)
-    assert saved.report["review_items"] == saved.report["confirmed_findings"] == 1
-    assert len(saved.findings) == 2 and saved.notes[0]["reviewer"] == "reviewer"
+    assert saved.report["review_items"] == 2 and saved.report["confirmed_findings"] == 1
+    assert len(saved.findings) == 1 and saved.notes[0]["reviewer"] == "reviewer"
     assert saved.snapshot_digest == original.snapshot_digest
     post("/map", {**mapping(action=1), "applicable": False})
     rerun = post("/run", request_data(server, confirmed))["run"]
@@ -139,10 +173,11 @@ def test_confirmation_rollback(service):
     server, post = service
     upload(post, A)
     post("/map", mapping([1, 1]))
+    verified_failure(server, post)
     first = post("/run", request_data(server))["run"]
     data = {**OWNER, "run": first, "submission": uuid4().hex, "reviewer": "reviewer",
             "finding": "finding-1", "rationale": "Reviewed impact", "confirmed": True,
-            "checks": [["csrf", 1, "CSRF-001"]]}
+            "checks": [["csrf", 1, "CSRF-002"]]}
     with server.store.open("alpha") as db:
         db.execute("CREATE TRIGGER note_failure BEFORE INSERT ON review_notes BEGIN SELECT RAISE(ABORT, 'failed'); END")
     before = files(server)

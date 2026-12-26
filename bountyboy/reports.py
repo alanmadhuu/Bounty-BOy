@@ -159,9 +159,12 @@ def markdown(data):
         lines.extend(["", "## Review tasks", ""])
         for task in data["tasks"]:
             lines.append(f"- {_text(task['task'])} | {_text(task['state'])} | {_text(task['reviewer'])}")
+            if task.get("description"):
+                lines.append(f"  - {_text(task['description'])} | {_sources(task['sources'])}")
             for event in task["events"]:
+                verdict = event["verdict"] or event["state"]
                 refs = ", ".join(map(str, event["evidence"])) or "none"
-                lines.append(f"  - {_text(event['verdict'])} | {_text(event['reason'])} | "
+                lines.append(f"  - `{verdict}` | {_text(event['reason'])} | "
                              f"{_text(event['limitations'])} | {_text(event['impact'])} | Evidence {refs}")
     return "\n".join(lines) + "\n"
 

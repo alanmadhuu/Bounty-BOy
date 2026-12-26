@@ -2,7 +2,10 @@
 
 from datetime import datetime, timezone
 import json
+import os
+from types import SimpleNamespace
 
+from .coverage import verified_failure
 from .history import _digest, _encode, _record_submission, _submission
 from .privacy import approved_text
 from .storage import validate_name
@@ -12,7 +15,30 @@ VERDICTS = ("CONFIRMED_VULNERABLE", "POTENTIALLY_VULNERABLE", "INCONCLUSIVE",
             "NO_ISSUE_OBSERVED", "NOT_APPLICABLE", "NOT_TESTED")
 
 
-def queue(store, project, run, reviewer):
+def _account():
+    if os.name != "nt":
+        return f"uid:{os.geteuid()}"
+    import ctypes
+    from ctypes import wintypes
+
+    name = ctypes.create_unicode_buffer(257)
+    size = wintypes.DWORD(len(name))
+    if not ctypes.windll.advapi32.GetUserNameW(name, ctypes.byref(size)):
+        raise OSError("Cannot identify the local Windows account")
+    return "windows:" + name.value.casefold()
+
+
+def _check_owner(db, run, reviewer):
+    db.execute("""CREATE TABLE IF NOT EXISTS queue_owners (
+        run_id TEXT PRIMARY KEY REFERENCES review_runs(id), reviewer TEXT, account TEXT)""")
+    identity = (reviewer, _digest(_account()))
+    db.execute("INSERT OR IGNORE INTO queue_owners VALUES (?,?,?)", (run.id, *identity))
+    owner = db.execute("SELECT reviewer, account FROM queue_owners WHERE run_id=?", (run.id,)).fetchone()
+    if owner != identity:
+        raise ValueError("Review assigned to a different reviewer or local account")
+
+
+def queue(store, project, run, reviewer, *, include_passed=False):
     reviewer = validate_name(reviewer, "reviewer")
     if run.snapshot["project"] != project:
         raise ValueError("Review project mismatch")
@@ -20,12 +46,17 @@ def queue(store, project, run, reviewer):
         db.execute("""CREATE TABLE IF NOT EXISTS review_tasks (
             run_id TEXT REFERENCES review_runs(id), task TEXT, content TEXT,
             PRIMARY KEY(run_id, task))""")
+        _check_owner(db, run, reviewer)
         for book in run.report["playbooks"]:
-            for item in book["gaps"] + book["decisions"]:
-                if not item["rule_id"] or item.get("result") == "TRUE":
+            for index, item in enumerate(book["gaps"] + book["decisions"], 1):
+                if item.get("result") == "TRUE" and not include_passed:
                     continue
-                key = f"{book['playbook_id']}/{item['action_id']}/{item['rule_id']}"
-                task = {"task": key, "reviewer": reviewer, "state": "pending", "events": []}
+                if item["rule_id"] is None:
+                    key = f"{book['playbook_id']}/gap/{index}"
+                else:
+                    key = f"{book['playbook_id']}/{item['action_id']}/{item['rule_id']}"
+                task = {"task": key, "reviewer": reviewer, "state": "pending", "events": [],
+                        "description": item.get("reason", item.get("explanation")), "sources": item["sources"]}
                 db.execute("INSERT OR IGNORE INTO review_tasks VALUES (?,?,?)",
                            (run.id, key, _encode(task)))
         rows = db.execute("SELECT content FROM review_tasks WHERE run_id=? ORDER BY task", (run.id,))
@@ -51,6 +82,7 @@ def checkpoint(store, project, run, key, reviewer, state, reason, request, *,
                  limitations=limitations, impact=impact)
     submission = (validate_name(request, "request"), _digest(_encode([run.id, key, reviewer, event])))
     with store.open(project) as db:
+        _check_owner(db, run, reviewer)
         if _submission(db, submission):
             return
         row = db.execute("SELECT content FROM review_tasks WHERE run_id=? AND task=?",
@@ -63,16 +95,14 @@ def checkpoint(store, project, run, key, reviewer, state, reason, request, *,
         if task["state"] in ("completed", "cancelled") or task["state"] == state:
             raise ValueError("Invalid task transition")
         book, action, rule = key.split("/")
-        matches = [item for b in run.report["playbooks"] if b["playbook_id"] == book
+        matches = [item for b in run.report["playbooks"] if action != "gap" and b["playbook_id"] == book
                    for item in b["decisions"] if item["action_id"] == int(action) and item["rule_id"] == rule]
         allowed = set(matches[0]["evidence_ids"]) if matches else set()
         if any(type(item) is not int for item in evidence) or not set(evidence) <= allowed:
             raise ValueError("Evidence must belong to the selected archived check")
         if verdict == "CONFIRMED_VULNERABLE":
-            verified = [item for record in run.snapshot["observations"] for item in record["evidence"]
-                        if item["id"] in evidence and item["evidence_origin"] == "local_suite"
-                        and item["output_verified"] and item["outcome"] == "fail"]
-            if not verified or not impact.strip() or matches[0]["result"] != "FALSE":
+            if not impact.strip() or not matches or not verified_failure(
+                    run.snapshot, SimpleNamespace(**matches[0]), evidence):
                 raise ValueError("Confirmation requires a verified local failure and documented impact")
         event["recorded_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         task["state"] = state

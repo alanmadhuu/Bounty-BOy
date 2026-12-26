@@ -11,7 +11,8 @@ from pathlib import Path
 from .actions import preview_reconciliation, reconcile_action
 from .coverage import FindingLink
 from .csrf import record_csrf_evidence
-from .history import add_review_note, compare_runs, list_runs, load_run, replay_run, rerun_on_snapshot, save_run
+from .history import _save, add_review_note, compare_runs, list_runs, load_run, replay_run, rerun_on_snapshot, save_run
+from .knowledge import inventory
 from . import library, tasks
 from .playbooks import load_playbook
 from .privacy import preview_text
@@ -103,11 +104,14 @@ def parser():
             task.add_argument("reviewer")
     review.add_argument("--select", action="append", metavar="ID")
     review.add_argument("--from-run", help="Use an earlier snapshot")
+    review.add_argument("--reviewer")
+    review.add_argument("--impact")
     review.add_argument("--confirm", action="append", nargs=4, default=[],
                         metavar=("PLAYBOOK", "ACTION", "RULE", "FINDING"))
     queue = command("queue", "List or initialize unresolved checks for a reviewer")
     queue.add_argument("run")
     queue.add_argument("reviewer")
+    queue.add_argument("--include-passed", action="store_true")
     checkpoint = command("checkpoint", "Save a manual review decision")
     for field in ("run", "task", "reviewer", "state", "reason", "request"):
         checkpoint.add_argument(field)
@@ -200,7 +204,13 @@ def _review(store, args):
     else:
         findings = [FindingLink(book, int(action), rule, validate_name(finding, "finding ID"), True)
                     for book, action, rule, finding in args.confirm]
-        run_id = save_run(store, args.project, args.session, books, selected, findings=findings)
+        if findings:
+            if not args.reviewer or not args.impact or not args.impact.strip():
+                raise ValueError("Confirmation requires --reviewer and --impact")
+            run_id = _save(store, args.project, inventory(store, args.project, args.session),
+                           books, selected, None, findings, note=(args.reviewer, args.impact, "confirmed"))
+        else:
+            run_id = save_run(store, args.project, args.session, books, selected)
     report = _run(store, args, run_id).report
     _print({"run_id": run_id, "counts": report["counts"], "review_items": report["review_items"],
             "confirmed_findings": report["confirmed_findings"], "playbooks": report["playbooks"]})
@@ -265,7 +275,7 @@ def execute(args):
     else:
         run = _run(store, args, args.run)
         if cmd == "queue":
-            _print(tasks.queue(store, project, run, args.reviewer))
+            _print(tasks.queue(store, project, run, args.reviewer, include_passed=args.include_passed))
         elif cmd == "checkpoint":
             tasks.checkpoint(store, project, run, args.task, args.reviewer, args.state,
                              args.reason, args.request, verdict=args.verdict, evidence=args.evidence,

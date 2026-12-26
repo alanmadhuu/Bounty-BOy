@@ -117,6 +117,19 @@ def _coverage(book, snapshot, mapping, import_gaps, applicable_ids):
     return PlaybookCoverage(book.id, book.version, status, decisions, tuple(gaps))
 
 
+def verified_failure(inventory, decision, evidence=None):
+    """A failed check must cite a verified local suite result for this action."""
+    if decision.result != Truth.FALSE:
+        return False
+    ids = set(decision.evidence_ids)
+    if evidence is not None:
+        ids.intersection_update(evidence)
+    return any(item["id"] in ids and item["evidence_origin"] == "local_suite"
+               and item["output_verified"] and item["outcome"] == "fail"
+               for record in inventory["observations"] if record["action_id"] == decision.action_id
+               for item in record["evidence"])
+
+
 def _finding_counts(results, findings):
     checks = {(p.playbook_id, d.action_id, d.rule_id): d.result
               for p in results for d in p.decisions}

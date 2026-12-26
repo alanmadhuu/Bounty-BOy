@@ -59,3 +59,7 @@ The first fixture required two entries of 2.0 for Settings. The shortened docume
 Implemented the library, publication, evidence requirements in the matrix, manual checkpoints, verdicts and a persistent queue. The two-project fixture reused csrf-control v1 with csrf v2. Alpha had documentation and Beta did not. Both archives replayed after retirement. Tested revised knowledge with a separate playbook ID because the existing CSRF validator requires version 2. Tested all six verdicts, repeated pause requests, resume, reviewer mismatch, source mismatch and both export formats.
 
 237 Python tests and six JavaScript tests passed. Module 18 remains open for the clean release exercise and manual checks listed in DEVELOPMENT_PLAN.md.
+
+## Clean release verification | 26 December 2026
+
+A fresh Windows virtual environment and a clean copy of tracked sources passed 247 Python tests and six JavaScript tests. The separate-process exercise covered two projects, two Alpha visits, publication changes, a rejected wrong-build result, duplicate submissions, cancellation, replay and both exports. The second visit returned TRUE for both Settings checks. The first visit repeated byte for byte. The release test took 19.27 seconds. See RELEASE_NOTES.md for browser results and manual checks still due.

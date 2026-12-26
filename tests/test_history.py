@@ -92,8 +92,10 @@ rules:
     condition: {fact: method, operator: equals, value: GET}
     review_message: Check the recorded method.
 """, encoding="utf-8")
-    original = save_run(project, "demo", "visit", [load_playbook(path)], ["method"],
-                        findings=[FindingLink("method", 1, "R1", "finding-1", True)])
+    with pytest.raises(HistoryError, match="verified local failure"):
+        save_run(project, "demo", "visit", [load_playbook(path)], ["method"],
+                 findings=[FindingLink("method", 1, "R1", "finding-1", True)])
+    original = save_run(project, "demo", "visit", [load_playbook(path)], ["method"])
     add_review_note(project, "demo", original, "reviewer", "Original decision", disposition="confirmed")
     before = load_run(project, "demo", original)
     path.write_text(path.read_text().replace("value: GET", "value: POST").replace("version: 1", "version: 2"))
@@ -104,7 +106,7 @@ rules:
     assert delta.rules[0].after["condition"]["value"] == "POST"
     assert (delta.decisions[0].action_id, delta.decisions[0].before, delta.decisions[0].after) == (
         1, "FALSE", "TRUE")
-    assert replay_run(project, "demo", original).confirmed_findings == 1
+    assert replay_run(project, "demo", original).confirmed_findings == 0
     assert replay_run(project, "demo", changed).confirmed_findings == 0
     assert not load_run(project, "demo", changed).notes
     added = rerun_on_snapshot(project, "demo", original, [load_playbook(path), load_playbook(CSRF)],
@@ -198,3 +200,42 @@ def test_task_verdicts(project, verdict):
     assert saved.tasks[0]["events"][0]["verdict"] == verdict
     assert saved.report == run.report
     replay_run(project, "demo", run_id)
+
+
+@pytest.mark.parametrize("origin", ["synthetic", "local_demo", "local_suite"])
+def test_confirmation_provenance(project, origin, capsys):
+    from bountyboy import cli, tasks
+    args = (project, "demo", "visit")
+    set_context(*args, build="build-2", environment="local")
+    require_cases(*args, 1, 1, ["settings-form"])
+    result = RegressionRun("failure", "settings-form", origin, "build-2", "local",
+                           "member", datetime.now(timezone.utc), "failure", "2.0", "fail", "Suite result")
+    output = write_suite_output(*args, 1, 1, result)
+    evidence = import_run(*args, 1, 1, result)
+    if origin == "local_suite":
+        output.unlink()
+    run_id = save_run(*args, [load_playbook(CSRF)], ["csrf"])
+    run = load_run(project, "demo", run_id)
+    task, = tasks.queue(project, "demo", run, "reviewer")
+    with pytest.raises(ValueError, match="verified local"):
+        tasks.checkpoint(project, "demo", run, task["task"], "reviewer", "completed", "Reviewed",
+                         "finish", verdict="CONFIRMED_VULNERABLE", evidence=[evidence], impact="Impact")
+    assert cli.main(["--root", str(project.root), "review", "demo", "visit",
+                     "--confirm", "csrf", "1", "CSRF-002", "finding", "--reviewer", "reviewer",
+                     "--impact", "Impact"]) == 1
+    assert "verified local failure" in capsys.readouterr().err
+    assert len(list_runs(*args)) == 1
+    assert not load_run(project, "demo", run_id).tasks[0]["events"]
+
+
+def test_queue_bound_to_account(project, monkeypatch):
+    from bountyboy import tasks
+    args = (project, "demo", "visit")
+    run = load_run(project, "demo", save_run(*args, [load_playbook(CSRF)], ["csrf"]))
+    task, = tasks.queue(project, "demo", run, "reviewer")
+    monkeypatch.setattr(tasks, "_account", lambda: "other-account")
+    with pytest.raises(ValueError, match="local account"):
+        tasks.checkpoint(project, "demo", run, task["task"], "reviewer", "paused", "Reason", "req")
+    with pytest.raises(ValueError, match="local account"):
+        tasks.queue(project, "demo", run, "reviewer")
+    assert not load_run(project, "demo", run.id).tasks[0]["events"]

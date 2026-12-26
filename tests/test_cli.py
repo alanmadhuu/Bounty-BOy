@@ -224,13 +224,15 @@ rules:
     condition: {fact: method, operator: equals, value: POST}
     review_message: Review the method.
 """, encoding="utf-8")
-    before = body(call("review", *args, "--playbook", policy, "--confirm", "method", "1", "R1", "finding-1"))
-    assert before["confirmed_findings"] == 1
+    assert "verified local failure" in call("review", *args, "--playbook", policy, "--reviewer", "reviewer",
+                                            "--impact", "Observed", "--confirm", "method", "1", "R1",
+                                            "finding-1", expected=1)
+    before = body(call("review", *args, "--playbook", policy))
     call("export", *args, before["run_id"], "confirmed")
     folder = store.root / "demo/reports"
     data = json.loads((folder / "confirmed.json").read_text(encoding="utf-8"))
-    assert data["findings"][0]["id"] == "finding-1"
-    assert "finding-1 · method / 1 / R1" in (folder / "confirmed.md").read_text(encoding="utf-8")
+    assert data["findings"] == []
+    assert "finding-1" not in (folder / "confirmed.md").read_text(encoding="utf-8")
     policy.write_text(policy.read_text().replace("POST", "GET"), encoding="utf-8")
     after = body(call("review", *args, "--playbook", policy, "--from-run", before["run_id"]))
     delta = body(call("compare", *args, before["run_id"], after["run_id"]))

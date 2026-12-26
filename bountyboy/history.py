@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from uuid import uuid4
 
-from .coverage import CoverageReport, FindingLink, run_coverage
+from .coverage import CoverageReport, FindingLink, run_coverage, verified_failure
 from .knowledge import ensure_history_tables, inventory
 from .playbooks import Playbook, validate_playbook, validate_semantics
 from .privacy import approved_text
@@ -94,6 +94,7 @@ class SavedRun:
     report: dict
     notes: tuple[dict, ...]
     tasks: tuple[dict, ...] = ()
+    queue_owner: tuple[str, str] | None = None
 
 
 def _submission(db, submission, *, readonly=False):
@@ -122,6 +123,13 @@ def _save(store, project, data, installed, selected, applicable_actions, finding
     links = tuple(findings)
     validated = [validate_playbook(policy["definition"]) for policy in policies]
     report = run_coverage(data, validated, selected, applicable_actions=scopes, findings=links)
+    decisions = {(b.playbook_id, d.action_id, d.rule_id): d
+                 for b in report.playbooks for d in b.decisions}
+    for link in links:
+        if link.confirmed_by_reviewer:
+            decision = decisions.get((link.playbook_id, link.action_id, link.rule_id))
+            if decision is None or not verified_failure(data, decision):
+                raise HistoryError("Confirmation requires a verified local failure")
     payload = {"policies": policies, "selected": [p.playbook_id for p in report.playbooks],
                "scopes": scopes, "findings": [asdict(link) for link in links],
                "report": _report_data(report)}
@@ -194,13 +202,16 @@ def load_run(store, project, run_id, *, readonly=False):
         notes = tuple(dict(zip(("recorded_at", "reviewer", "note", "disposition"), note))
                       for note in db.execute("""SELECT recorded_at, reviewer, note, disposition
                                               FROM review_notes WHERE run_id=? ORDER BY id""", (run_id,)))
+        owner = None
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='queue_owners'").fetchone():
+            owner = db.execute("SELECT reviewer, account FROM queue_owners WHERE run_id=?", (run_id,)).fetchone()
         tasks = ()
         if db.execute("SELECT 1 FROM sqlite_master WHERE name='review_tasks'").fetchone():
             tasks = tuple(json.loads(row[0]) for row in db.execute(
                 "SELECT content FROM review_tasks WHERE run_id=? ORDER BY task", (run_id,)))
     return SavedRun(run_id, session, created, engine, digest, data, tuple(result["policies"]),
                     tuple(result["selected"]), result["scopes"],
-                    tuple(FindingLink(**link) for link in result["findings"]), result["report"], notes, tasks)
+                    tuple(FindingLink(**link) for link in result["findings"]), result["report"], notes, tasks, owner)
 
 
 def replay_run(store, project, run_id, *, readonly=False) -> CoverageReport:
@@ -326,6 +337,10 @@ def restore_run(source, target, project, run_id):
                       (run.snapshot_digest,)).fetchone()[0] != _encode(run.snapshot):
             raise HistoryError("Destination snapshot digest mismatch")
         db.execute("INSERT INTO review_runs VALUES (?, ?, ?, ?, ?, ?, ?)", row)
+        if run.queue_owner:
+            db.execute("""CREATE TABLE IF NOT EXISTS queue_owners (
+                run_id TEXT PRIMARY KEY REFERENCES review_runs(id), reviewer TEXT, account TEXT)""")
+            db.execute("INSERT INTO queue_owners VALUES (?,?,?)", (run.id, *run.queue_owner))
         if run.tasks:
             db.execute("""CREATE TABLE IF NOT EXISTS review_tasks (
                 run_id TEXT REFERENCES review_runs(id), task TEXT, content TEXT,

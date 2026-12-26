@@ -138,13 +138,13 @@ def validate_semantics(playbook: Playbook) -> None:
     """Enforce the meanings used by the CSRF review for YAML and in-memory rules."""
     if playbook.id != "csrf":
         return
-    if type(playbook.version) is not int or playbook.version != 2:
-        raise PlaybookError("playbook.version: CSRF review requires version 2")
+    if type(playbook.version) is not int or playbook.version not in (2, 3):
+        raise PlaybookError("playbook.version: CSRF review requires version 2 or 3")
     expected = {"CSRF-001": "csrf.documented", "CSRF-002": "csrf.test_passed"}
     seen = set()
     for rule in playbook.rules:
         if rule.id not in expected:
-            raise PlaybookError(f"{rule.id}: unexpected rule for CSRF version 2")
+            raise PlaybookError(f"{rule.id}: unexpected rule for CSRF version {playbook.version}")
         fact = expected[rule.id]
         condition = rule.condition
         if (rule.id in seen or condition.operator != "equals" or condition.fact != fact

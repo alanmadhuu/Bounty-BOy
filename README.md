@@ -84,6 +84,14 @@ Use cancelled with a reason to close an unfinished task. Use NOT_TESTED to recor
 
 Use result alpha first OUTPUT_REF --source 1/1 to validate the selected source and current context. Run a fresh review with the same publication to evaluate new evidence. The earlier task history stays with its original run.
 
+## Release verification and reviewer controls
+
+Use python -m pytest tests/test_release.py -q to repeat the separate-process exercise with temporary projects. See RELEASE_NOTES.md for the full suite and browser results.
+
+Citations must point to repository Markdown or YAML files. Markdown headings may use a lowercase anchor. CSRF v2 and v3 use the same two required rules. New saved confirmations need a verified local suite failure linked to the selected check. Supply --reviewer and --impact with CLI --confirm. The dashboard shows eligible checks and requires a rationale.
+
+Queue ownership uses the reviewer label and local operating system account. General gaps appear as tasks. Use queue with --include-passed to add passed checks. The account binding is local and does not authenticate individuals sharing an account.
+
 ## Dashboard
 
 Run the following from the project root. Replace projects with the directory containing your project folders. Open the printed launch link in a browser. Keep the link private and press Ctrl+C to stop the server.

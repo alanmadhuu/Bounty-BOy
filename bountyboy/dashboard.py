@@ -78,9 +78,11 @@ def reviewer_panel(data):
                           for c in finding["checks"])
         findings.append(f'<li><strong>{text(finding["id"])}</strong> · {links}</li>')
     options = []
+    verified = {item["id"] for item in data.get("evidence", ())
+                if item["origin"] == "local_suite" and item["output_verified"] and item["outcome"] == "fail"}
     for book in data["playbooks"]:
         for item in book["decisions"]:
-            if item["result"] == "TRUE":
+            if item["result"] != "FALSE" or not verified.intersection(item["evidence_ids"]):
                 continue
             key = [book["playbook_id"], item["action_id"], item["rule_id"]]
             value = escape(json.dumps(key))
@@ -100,6 +102,13 @@ def reviewer_panel(data):
                 I verified the finding and its impact. Save a new review with this decision.</label>
               <button>Confirm and save</button>
             </form></details>"""
+    for task in data.get("tasks", ()):
+        details = "".join(f'<p>{text(event["verdict"] or event["state"])} | {text(event["reason"])} | '
+                          f'{text(event["impact"])} | {text(event["limitations"])} | '
+                          f'Evidence {text(", ".join(map(str, event["evidence"])))}</p>'
+                          for event in task["events"])
+        findings.append(f'<li>{text(task["task"])} | {text(task["reviewer"])} | '
+                        f'{text(task["state"])} | {text(task.get("description") or "")}{details}</li>')
     return f"""<section class="panel" id="reviewer-panel"><h2>Reviewer decisions</h2>
         <ul class="records">{''.join(findings)}{notes or '<li>No reviewer notes.</li>'}</ul>
         <details><summary>Add note</summary>

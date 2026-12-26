@@ -73,3 +73,22 @@ All 228 Python tests and six JavaScript tests passed after the CSS change. The w
 The automated exercise used tests/burp-demo.xml, playbooks/csrf/knowledge.yaml and playbooks/csrf/setup.yaml. The shared publication produced TRUE for documented Settings in Alpha and UNKNOWN in Beta. The fixture paused and resumed a review and exported its verdict in Markdown and JSON. Replay passed after retirement.
 
 Run python -m pytest -q with .test-deps on PYTHONPATH and node --test tests/dashboard-*.test.js. The existing Windows environment passed 237 Python tests in 18.35 seconds and six JavaScript tests. The clean setup, manual browser checks and end-to-end timing remain pending.
+
+## Module 18 clean release exercise | 26 December 2026
+
+Created a new Python 3.14.5 virtual environment and installed requirements-dev.txt with pytest 9.2.0 and PyYAML 6.0.5. pip check passed. Exported staged sources into a fresh directory with git checkout-index. Ran python -m pytest -q --tb=short --durations=1 and node --test tests/dashboard-*.test.js. All 247 Python tests passed in 41.68 seconds. All six JavaScript tests passed. The session used the offline engine with no AI provider.
+
+The separate-process test in tests/test_release.py took 19.27 seconds. This includes process startup, fixture setup and assertions. It measures the automated exercise. The input was tests/burp-demo.xml with csrf-control v1 and csrf v2, then knowledge v2 and csrf v3.
+
+| Check | Observed result |
+|---|---|
+| Two projects and two Alpha visits | Alpha documentation stayed private. Beta lacked the document. Alpha's second visit returned TRUE for both Settings rules. |
+| Publication and citations | Invalid file, heading and traversal references were rejected. A revised publication used the same CSRF ID. Archived runs replayed after retirement. |
+| Checkpoints and scope | A duplicate pause produced one event. Resume and cancellation survived process restarts. Wrong project, account, request reuse and reopening a cancelled task were rejected. |
+| Evidence intake | Wrong build rejected. Retrying the correct result added one record. Synthetic, demo and unverified evidence could not confirm a finding. |
+| Reports and replay | The dashboard, Markdown and JSON agreed on reviewer, reason, limitations, verdict and evidence. Both first-visit exports matched repeated exports byte for byte. Fixture secrets were absent. |
+| Migration and rollback | Existing migration tests for versions 3, 4 and 6 passed. Transaction rollback and report replacement tests passed. |
+
+Playwright 1.66.1 with Chromium Headless Shell 161 displayed the saved verdict and cancelled checkpoint. No external requests or page errors were observed during this walkthrough. The document fit 1280, 640 and 320 pixel widths and a 200% CSS zoom check. The accessibility tree named the project, session and saved run selectors. A 45-Tab sample reached selectors, summaries and buttons. No visible unnamed controls were detected by the sampled check.
+
+Manual checks still due include a complete keyboard-only workflow, screen reader use, actual browser zoom and dashboard responsiveness at 20,000 records. Human review time remains unmeasured.
