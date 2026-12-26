@@ -1,0 +1,6 @@
+projects/
+release-check-20261226/
+.test-deps/
+.venv/
+__pycache__/
+.pytest_cache/

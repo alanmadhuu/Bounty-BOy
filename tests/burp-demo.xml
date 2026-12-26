@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+<!ATTLIST items exportTime CDATA "">
+<!ELEMENT item (time, url, host, port, protocol, method, path, extension, request, status, responselength, mimetype, response, comment)>
+<!ELEMENT time (#PCDATA)>
+<!ELEMENT url (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT port (#PCDATA)>
+<!ELEMENT protocol (#PCDATA)>
+<!ELEMENT method (#PCDATA)>
+<!ELEMENT path (#PCDATA)>
+<!ELEMENT extension (#PCDATA)>
+<!ELEMENT request (#PCDATA)>
+<!ATTLIST request base64 (true|false) "false">
+<!ELEMENT status (#PCDATA)>
+<!ELEMENT responselength (#PCDATA)>
+<!ELEMENT mimetype (#PCDATA)>
+<!ELEMENT response (#PCDATA)>
+<!ATTLIST response base64 (true|false) "false">
+<!ELEMENT comment (#PCDATA)>
+]>
+<items burpVersion="2026.11.1" exportTime="Sat Dec 26 15:28:08 IST 2026">
+  <item>
+    <time>Sat Dec 26 15:27:26 IST 2026</time>
+    <url><![CDATA[http://127.0.0.1:39078/settings]]></url>
+    <host ip="127.0.0.1">127.0.0.1</host>
+    <port>39078</port>
+    <protocol>http</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/settings]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9zZXR0aW5ncyBIVFRQLzEuMQ0KSG9zdDogMTI3LjAuMC4xOjM5MDc4DQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXAsIGRlZmxhdGUsIGJyDQpDb25uZWN0aW9uOiBrZWVwLWFsaXZlDQoNCg==]]></request>
+    <status>200</status>
+    <responselength>151</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjAgMjAwIE9LDQpEYXRlOiBTYXQsIDI2IERlYyAyMDI2IDA5OjU3OjI2IEdNVA0KU2VydmVyOiBXU0dJU2VydmVyLzAuMiBDUHl0aG9uLzMuMTQuNQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQpDb250ZW50LUxlbmd0aDogMTANCg0KZGVtby10b2tlbg==]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Sat Dec 26 15:27:26 IST 2026</time>
+    <url><![CDATA[http://127.0.0.1:39078/redirect]]></url>
+    <host ip="127.0.0.1">127.0.0.1</host>
+    <port>39078</port>
+    <protocol>http</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/redirect]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9yZWRpcmVjdCBIVFRQLzEuMQ0KSG9zdDogMTI3LjAuMC4xOjM5MDc4DQpBY2NlcHQtRW5jb2Rpbmc6IGd6aXAsIGRlZmxhdGUsIGJyDQpDb25uZWN0aW9uOiBrZWVwLWFsaXZlDQoNCg==]]></request>
+    <status>302</status>
+    <responselength>146</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjAgMzAyIEZvdW5kDQpEYXRlOiBTYXQsIDI2IERlYyAyMDI2IDA5OjU3OjI2IEdNVA0KU2VydmVyOiBXU0dJU2VydmVyLzAuMiBDUHl0aG9uLzMuMTQuNQ0KTG9jYXRpb246IC9zZXR0aW5ncw0KQ29udGVudC1MZW5ndGg6IDgNCg0KUmVkaXJlY3Q=]]></response>
+    <comment></comment>
+  </item>
+  <item>
+    <time>Sat Dec 26 15:27:26 IST 2026</time>
+    <url><![CDATA[http://127.0.0.1:39078/settings?demo=1]]></url>
+    <host ip="127.0.0.1">127.0.0.1</host>
+    <port>39078</port>
+    <protocol>http</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/settings?demo=1]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9zZXR0aW5ncz9kZW1vPTEgSFRUUC8xLjENCkhvc3Q6IDEyNy4wLjAuMTozOTA3OA0KQWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRlLCBicg0KQ29ubmVjdGlvbjoga2VlcC1hbGl2ZQ0KDQo=]]></request>
+    <status>200</status>
+    <responselength>151</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjAgMjAwIE9LDQpEYXRlOiBTYXQsIDI2IERlYyAyMDI2IDA5OjU3OjI2IEdNVA0KU2VydmVyOiBXU0dJU2VydmVyLzAuMiBDUHl0aG9uLzMuMTQuNQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluDQpDb250ZW50LUxlbmd0aDogMTANCg0KZGVtby10b2tlbg==]]></response>
+    <comment></comment>
+  </item>
+</items>

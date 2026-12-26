@@ -1,0 +1,18 @@
+id: csrf
+version: 2
+facts:
+  csrf.documented: boolean
+  csrf.test_passed: boolean
+rules:
+  - id: CSRF-001
+    condition:
+      fact: csrf.documented
+      operator: equals
+      value: true
+    review_message: Document the intended CSRF protection for this action and application version.
+  - id: CSRF-002
+    condition:
+      fact: csrf.test_passed
+      operator: equals
+      value: true
+    review_message: Review the local CSRF regression result for this action and application version.
