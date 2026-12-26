@@ -7,6 +7,7 @@ import time
 from threading import Lock
 from urllib.parse import unquote
 
+from .dashboard_mapping import update
 from .privacy import approved_text
 from .sessions import ImportLimits, preview_stream, save_preview, start_session
 
@@ -122,7 +123,7 @@ def dispatch(handler):
             raise ValueError
         number = cache.finish(store, data["reference"], project, session, path == "/save")
         return {"import_id": number}
-    raise ValueError
+    return update(store, project, session, path, data)
 
 
 def post(handler):

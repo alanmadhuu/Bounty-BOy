@@ -28,7 +28,7 @@ Run the following from the project root. Replace projects with the directory con
 
 The first available project, session and most recent run load automatically. Select a coverage status to filter the playbook list. Select it again to clear the filter.
 
-Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js`.
+Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js tests/dashboard-mapping.test.js`.
 
 In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select the result to jump to its explanation. Select an import position or evidence number to inspect the archived record. The result and coverage filters operate independently.
 
@@ -37,3 +37,9 @@ In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select th
 Use New project to enter an ID and one authorized origin per line. Select the project and use New session to record the role, visited actions and skipped steps. Use Import Burp XML to select the local file and enter route labels such as /settings=settings. Review the accepted, excluded and unreadable rows. Approve labels and save within five minutes, or cancel to discard the preview. Switching projects or sessions clears the preview. If scope changes, preview again.
 
 The dashboard writes projects, sessions and approved imports. Saved reviews remain read-only.
+
+### Map actions and attach local evidence
+
+Open Live session. Select a visited action, its capture sources, applicability and application version. Confirm grouping when adding a second source. Possible overlaps are suggestions. A missing capture stays visible until a source is linked.
+
+Set the session build and environment. Choose a mapped source, add required case IDs and attach documentation for the mapped version. Select a matching local suite output by its filename stem. The dashboard checks the project, session, capture, role, build, environment and version before attaching it. For conflicting results, select the evidence to supersede and the replacement, then enter the reviewer and rationale.

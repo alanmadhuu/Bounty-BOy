@@ -23,3 +23,9 @@ All 205 Python tests and both JavaScript tests passed. The checks covered all fi
 Project and session creation, scoped XML preview, route approval, cancel and save are available in the dashboard. Preview references expire after five minutes and are bound to project and session. A scope change invalidates the preview.
 
 The 212 Python tests and three JavaScript tests passed. The demo export yielded 200, 302 and 200. Exact and concurrent retries produced one import with three records. Cancellation and an injected write failure preserved database bytes. Mixed-scope input saved only the authorized record. The service accepted 20,000 records and rejected 20,001, malformed XML and stale references. A delayed response after switching projects was discarded. Manual graphical verification remains open.
+
+## Module 10D
+
+The live session view supports explicit mapping, overlap inspection, version binding, required cases, documentation, verified suite outputs and conflict resolution. Saved reviews remain separate.
+
+All 215 Python tests and four JavaScript tests passed. Import A, retry A and import A+B produced two imports. Grouped A retained both source references and B stayed separate. Invalid origin, method, route, session, version and build checks passed. A second project stayed byte-for-byte unchanged. An unrelated pass, missing output and altered output left the review incomplete. Duplicate suite imports returned the original evidence ID. Conflict resolution retained the reviewer and rationale. The manual browser walkthrough remains open.

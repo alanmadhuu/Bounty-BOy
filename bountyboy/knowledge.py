@@ -167,12 +167,15 @@ def add_evidence(store, project, session_id, import_id, position, control, sourc
         return _insert_evidence(db, session_id, import_id, position, control, source_label, summary)
 
 
-def inventory(store, project, session_id):
+def inventory(store, project, session_id, *, readonly=False):
     """Return a consistent snapshot with source references and manual coverage."""
     from .regression import output_digest
 
-    with store.open(project) as db:
-        ensure_schema(db)
+    with store.open(project, readonly=readonly) as db:
+        if not readonly:
+            ensure_schema(db)
+        elif db.execute("PRAGMA user_version").fetchone()[0] != 8:
+            raise ValueError("Expected current schema")
         db.row_factory = sqlite3.Row
         session = db.execute("SELECT * FROM session_log WHERE session_id=?",
                              (session_id,)).fetchone()

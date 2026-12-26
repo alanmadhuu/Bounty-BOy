@@ -129,7 +129,7 @@ def _validate_run(run):
         raise ValueError("Execution time must include a time zone")
 
 
-def import_run(store, project, session_id, import_id, position, run: RegressionRun):
+def import_run(store, project, session_id, import_id, position, run: RegressionRun, *, require_current=False):
     """Import one case. Identical retries return the original evidence ID."""
     _validate_run(run)
     executed = run.executed_at.astimezone(timezone.utc).isoformat()
@@ -141,6 +141,16 @@ def import_run(store, project, session_id, import_id, position, run: RegressionR
         if not db.execute("SELECT 1 FROM action_versions WHERE import_id=? AND position=?",
                           (import_id, position)).fetchone():
             raise ValueError("Bind the action first")
+        if require_current:
+            current = db.execute(
+                """SELECT v.app_version, c.build, c.environment, s.role
+                   FROM action_versions v JOIN action_links l USING (import_id, position)
+                   JOIN regression_context c ON c.session_id=l.session_id
+                   JOIN session_log s ON s.session_id=l.session_id
+                   WHERE l.session_id=? AND v.import_id=? AND v.position=?""",
+                (session_id, import_id, position)).fetchone()
+            if current != (run.app_version, run.build, run.environment, run.role):
+                raise ValueError("Output does not match the mapped capture and context")
         previous = db.execute(
             """SELECT r.evidence_id, r.origin, r.build, r.environment, r.role, r.executed_at,
                       r.output_ref, e.import_id, e.position, c.app_version, c.outcome, e.summary
@@ -197,3 +207,35 @@ def supersede_run(store, project, session_id, replaced_id, replacement_id, *, re
         db.execute("INSERT INTO supersessions VALUES (?, ?, ?, ?, ?)",
                    (replaced_id, replacement_id, reviewer, timestamp, rationale))
         return timestamp
+
+
+def read_output(store, project, session, reference):
+    name = validate_name(reference, "output reference")
+    path = _output_path(store, project, name)
+    with path.open("rb") as stream:
+        data = stream.read(65537)
+    if len(data) > 65536:
+        raise ValueError("Test output exceeds 64 KiB")
+    try:
+        payload = json.loads(data)
+        fields = payload["result"]
+        fields["executed_at"] = datetime.fromisoformat(fields["executed_at"])
+        run = RegressionRun(**fields)
+        source = payload["import_id"], payload["position"]
+        if any(type(n) is not int or n < 1 for n in source):
+            raise ValueError
+    except (TypeError, KeyError, ValueError, UnicodeError):
+        raise ValueError("Invalid regression output") from None
+    if (payload["project"], payload["session_id"], run.output_ref) != (project, session, name):
+        raise ValueError("Regression output belongs to another project, session or reference")
+    _validate_run(run)
+    if data != _output_bytes(project, session, *source, run):
+        raise ValueError("Invalid sanitized suite output")
+    return source, run
+
+
+def import_output(store, project, session, reference, *, expected_source=None):
+    source, run = read_output(store, project, session, reference)
+    if expected_source is not None and (source != expected_source or run.origin not in ("local_demo", "local_suite")):
+        raise ValueError("Expected a local suite output for this capture")
+    return import_run(store, project, session, *source, run, require_current=expected_source is not None)

@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .dashboard_import import Previews, post
+from .dashboard_mapping import live
 from .coverage import CoverageStatus
 from .history import HistoryError, list_runs, load_run
 from .dashboard_details import action_table, source_links, text
@@ -173,7 +174,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"):
             return self.send_content(403, "Request denied", "text/plain")
         url = urlsplit(self.path)
-        assets = {"/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
+        assets = {"/mapping.js": ("mapping.js", "text/javascript"), "/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
                   "/dashboard.js": ("dashboard.js", "text/javascript")}
         if url.path in assets:
             filename, kind = assets[url.path]
@@ -181,7 +182,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("X-Dashboard-Token", "").encode(),
                                    self.server.token.encode()):
             return self.send_content(403, "Open the dashboard using its launch link.", "text/plain")
-        endpoints = {"/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
+        endpoints = {"/live": (live, ("project", "session")), "/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
                      "/runs": (runs, ("project", "session")), "/review": (review, ("project", "session", "run"))}
         if url.path not in endpoints:
             return self.send_content(404, "Unavailable", "text/plain")
@@ -201,7 +202,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self.send_content(409, "Damaged archive.", "text/plain")
         except (LookupError, ValueError, OSError):
             return self.send_content(404, "Project, session or review unavailable.", "text/plain")
-        self.send_content(200, content)
+        self.send_content(200, content, "application/json" if url.path == "/live" else "text/html")
 
 
 def create_server(root, port=0):

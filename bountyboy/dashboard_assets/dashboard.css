@@ -74,3 +74,17 @@ a { color: #154f97; text-underline-offset: 3px; }
 #save { background: #154f97; color: white; }
 #feedback, #scope, #counts, #page { margin-top: 12px; }
 #feedback:empty { display: none; }
+
+#live > summary { font-weight: 650; color: #154f97; }
+#live-content h2, #live-content p, #live-status { margin-top: 12px; }
+#live-status:empty { display: none; }
+.mapping-grid, .entry-fields { display: grid; gap: 14px; margin-top: 16px; }
+.mapping-grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.entry-fields { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); align-items: end; }
+#live fieldset { min-width: 0; border: 1px solid #d8e1ec; border-radius: 8px; max-height: 340px; overflow: auto; }
+#live legend { font-weight: 600; }
+#live input:not([type="checkbox"], [type="radio"]), #live textarea { display: block; width: 100%; padding: 10px; border: 1px solid #bccadd; border-radius: 7px; font: inherit; margin-top: 6px; }
+#live .choice { display: flex; gap: 8px; align-items: baseline; padding: 7px 0; font-weight: 400; }
+#live details { margin-top: 18px; }
+#live details > summary { font-weight: 600; }
+#live select { max-width: 100%; }

@@ -6,7 +6,6 @@ import sqlite3
 import sys
 from concurrent.futures import CancelledError
 from dataclasses import asdict
-from datetime import datetime
 from pathlib import Path
 
 from .actions import preview_reconciliation, reconcile_action
@@ -15,7 +14,7 @@ from .csrf import record_csrf_evidence
 from .history import add_review_note, compare_runs, list_runs, load_run, replay_run, rerun_on_snapshot, save_run
 from .playbooks import load_playbook
 from .privacy import preview_text
-from .regression import RegressionRun, import_run, require_cases, set_context, supersede_run
+from .regression import import_output, require_cases, set_context, supersede_run
 from .reports import export_reports
 from .sessions import ImportLimits, preview_burp, save_preview, start_session
 from .storage import ProjectStore, validate_name
@@ -152,25 +151,7 @@ def _import_preview(store, args):
 
 
 def _result(store, args):
-    name = validate_name(args.reference, "output reference")
-    path = store._directory(args.project) / "evidence" / (name + ".json")
-    if path.is_symlink() or path.is_junction():
-        raise ValueError("Linked test output is forbidden")
-    with path.open("rb") as stream:
-        data = stream.read(65537)
-    if len(data) > 65536:
-        raise ValueError("Test output exceeds 64 KiB")
-    try:
-        payload = json.loads(data)
-        fields = payload["result"]
-        fields["executed_at"] = datetime.fromisoformat(fields["executed_at"])
-        run = RegressionRun(**fields)
-        source = payload["import_id"], payload["position"]
-    except (TypeError, KeyError, ValueError, UnicodeError):
-        raise ValueError("Invalid regression output") from None
-    if (payload["project"], payload["session_id"], run.output_ref) != (args.project, args.session, name):
-        raise ValueError("Regression output belongs to another project, session or reference")
-    print(f"Evidence {import_run(store, args.project, args.session, *source, run)}")
+    print(f"Evidence {import_output(store, args.project, args.session, args.reference)}")
 
 
 def _review(store, args):

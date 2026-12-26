@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/dashboard.css">
   <script defer src="/dashboard.js"></script>
   <script defer src="/imports.js"></script>
+  <script defer src="/mapping.js"></script>
 </head>
 <body>
   <nav><div><b>BountyBoy</b><span>Sessions and reviews</span></div></nav>
@@ -53,6 +54,66 @@
         </section>
       </details>
     </section>
+    <details id="live" class="panel" hidden>
+      <summary>Live session · Map actions and attach evidence</summary>
+      <p id="live-status" role="status"></p>
+      <div id="live-content" hidden>
+        <h2>Manual actions and captures</h2>
+        <p id="live-context"></p>
+        <p id="overlaps"></p>
+        <form id="map-form">
+          <div class="mapping-grid">
+            <fieldset><legend>Visited actions</legend><div id="actions-list"></div></fieldset>
+            <fieldset><legend>Capture sources</legend><div id="captures-list"></div></fieldset>
+          </div>
+          <p id="skipped-list"></p>
+          <div class="entry-fields">
+            <label>Applicability<select name="applicable" required>
+              <option value="">Choose…</option><option value="true">Applicable</option>
+              <option value="false">Outside scope</option>
+            </select></label>
+            <label>Application version<input name="version" maxlength="64"></label>
+            <label class="choice"><input type="checkbox" name="group">Group selected captures as one action</label>
+            <button>Save mapping</button>
+          </div>
+        </form>
+        <details><summary>Build and environment</summary>
+          <form id="context-form" class="entry-fields">
+            <label>Build<input name="build" required></label>
+            <label>Environment<input name="environment" required></label>
+            <button>Set context</button>
+          </form>
+        </details>
+        <details><summary>Required cases and documentation</summary>
+          <label>Mapped source<select id="evidence-source"></select></label>
+          <form id="cases-form" class="entry-fields">
+            <label>Required case IDs, one per line<textarea name="cases" required></textarea></label>
+            <button>Add required cases</button>
+          </form>
+          <form id="document-form" class="entry-fields">
+            <label>Version<input name="version" required></label>
+            <label>Source label<input name="label" required></label>
+            <label>Control summary<textarea name="summary" required></textarea></label>
+            <button>Attach documentation</button>
+          </form>
+          <form id="result-form" class="entry-fields">
+            <label>Local suite output reference<input name="reference" required list="outputs" placeholder="Filename without .json"></label>
+            <datalist id="outputs"></datalist>
+            <button>Verify and attach result</button>
+          </form>
+        </details>
+        <details><summary>Evidence and conflict resolution</summary>
+          <ul id="live-evidence" class="records"></ul>
+          <form id="resolve-form" class="entry-fields">
+            <label>Supersede evidence<select name="old" required></select></label>
+            <label>Keep evidence<select name="new" required></select></label>
+            <label>Reviewer<input name="reviewer" required></label>
+            <label>Rationale<textarea name="rationale" required></textarea></label>
+            <button>Resolve conflict</button>
+          </form>
+        </details>
+      </div>
+    </details>
     <p id="feedback" role="status"></p>
     <p id="message" role="status">Loading projects…</p>
     <main id="overview"></main>

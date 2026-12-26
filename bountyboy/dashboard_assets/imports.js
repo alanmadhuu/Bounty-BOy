@@ -161,6 +161,7 @@ element("save").onclick = async () => {
     pending = null;
     clearPreview();
     feedback.textContent = "Import " + result.import_id + " saved.";
+    document.dispatchEvent(new Event("import-saved"));
   } catch (error) {
     if (current === revision) {
       feedback.textContent = error.message;

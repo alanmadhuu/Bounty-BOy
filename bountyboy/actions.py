@@ -144,7 +144,7 @@ def action_records(data):
     return tuple(records)
 
 
-def reconcile_action(store, project, session_id, action_id, *, applicable, sources=(), app_version=None):
+def reconcile_action(store, project, session_id, action_id, *, applicable, sources=(), app_version=None, allow_group=True):
     """Record a reviewer decision and append approved source links in one transaction."""
     if type(action_id) is not int or action_id < 1 or type(applicable) is not bool:
         raise ValueError("Expected an action ID and boolean applicability")
@@ -190,6 +190,9 @@ def reconcile_action(store, project, session_id, action_id, *, applicable, sourc
             if row[3] is None:
                 db.execute("INSERT INTO action_versions VALUES (?, ?, ?)", (import_id, position, version))
                 log_event(db, session_id, "version", import_id, position, version)
+            if row[4] is None and not allow_group and db.execute(
+                    "SELECT 1 FROM action_links WHERE session_id=? AND step=?", (session_id, step)).fetchone():
+                raise ValueError("Confirm grouping before adding another source")
             if row[4] is None:
                 db.execute("INSERT INTO action_links VALUES (?, ?, ?, ?)",
                            (session_id, step, import_id, position))
