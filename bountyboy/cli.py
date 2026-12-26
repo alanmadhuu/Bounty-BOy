@@ -15,6 +15,7 @@ from .history import add_review_note, compare_runs, list_runs, load_run, replay_
 from .playbooks import load_playbook
 from .privacy import preview_text
 from .regression import import_output, require_cases, set_context, supersede_run
+from .matrix import display_matrix, evidence_matrix
 from .reports import export_reports
 from .sessions import ImportLimits, preview_burp, save_preview, start_session
 from .storage import ProjectStore, validate_name
@@ -90,6 +91,10 @@ def parser():
     review.add_argument("--from-run", help="Use an earlier snapshot")
     review.add_argument("--confirm", action="append", nargs=4, default=[],
                         metavar=("PLAYBOOK", "ACTION", "RULE", "FINDING"))
+    matrix = command("matrix", "Show archived checks by manual action")
+    matrix.add_argument("run")
+    matrix.add_argument("--open", action="store_true", help="Show only FALSE and UNKNOWN checks")
+    matrix.add_argument("--json", action="store_true", help="Include cell evidence and source references")
     command("history", "List saved runs")
     command("replay", "Verify an archived run offline").add_argument("run")
     compare = command("compare", "Compare two saved reviews")
@@ -187,7 +192,8 @@ def execute(args):
         store.create(project, args.origins)
         return
     session = validate_name(args.session, "session ID")
-    print(f"Project {project} · Session {session}", flush=True)
+    if cmd != "matrix" or not args.json:
+        print(f"Project {project} · Session {session}", flush=True)
     target = (store, project, session)
     if cmd == "session":
         start_session(*target, args.role, args.action, args.skip)
@@ -220,7 +226,14 @@ def execute(args):
         _compare(store, args)
     else:
         run = _run(store, args, args.run)
-        if cmd == "replay":
+        if cmd == "matrix":
+            data = evidence_matrix(run, open_only=args.open)
+            if args.json:
+                _print(data)
+            else:
+                for line in display_matrix(data):
+                    print(line)
+        elif cmd == "replay":
             report = replay_run(store, project, args.run)
             _print(dict(asdict(report), counts=report.counts, selected=report.selected))
         elif cmd == "note":

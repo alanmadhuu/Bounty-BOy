@@ -72,6 +72,16 @@ def test_full_workflow(terminal, monkeypatch):
     assert first["counts"]["partially evaluated"] == 1
     assert first["confirmed_findings"] == 0
     run_id = first["run_id"]
+    matrix = ("matrix", *args, run_id)
+    table = call(*matrix)
+    assert "1 Settings | TRUE | TRUE" in table and "2 Redirect | UNKNOWN | UNKNOWN" in table
+    assert "Skipped: Billing" in table and "demo-token" not in table
+    rows = json.loads(call(*matrix, "--json"))["playbooks"][0]["rows"]
+    assert rows[0]["checks"]["CSRF-001"]["evidence_ids"] == [1]
+    assert rows[0]["checks"]["CSRF-001"]["sources"] == [[1, 1], [1, 3]]
+    assert json.loads(call(*matrix, "--open", "--json"))["playbooks"][0]["rows"] == rows[1:]
+    assert "another session" in call("matrix", "alpha", "other", run_id, expected=1)
+    assert "not found" in call("matrix", "beta", "first", run_id, expected=1)
     note = "Réglages | *checked* [local] <ok> & 保存"
     call("note", *args, run_id, "reviewer", note, "--disposition", "open")
     call("export", *args, run_id, "first")
@@ -115,6 +125,9 @@ def test_full_workflow(terminal, monkeypatch):
     write_suite_output(store, *second, 2, 1, run)
     call("result", *second, run.output_ref)
     next_run = body(call("review", *second))
+    assert call(*matrix) == table
+    assert "2 Redirect (inapplicable)" in call("matrix", *second, next_run["run_id"])
+    assert "No matching action rows" in call("matrix", *second, next_run["run_id"], "--open")
     comparison = body(call("compare", *args, run_id, next_run["run_id"], "--other-session", "second"))
     assert comparison["before"]["counts"]["partially evaluated"] == 1
     assert comparison["after"]["counts"]["fully evaluated"] == 1

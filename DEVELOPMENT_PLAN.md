@@ -1,5 +1,29 @@
 # BountyBoy development plan
 
+## Current priority after the dashboard release
+
+Reduce the time spent reading saved evidence. Keep the dashboard available and pause UI expansion. The BountyPilot handoff predates the implementation. Keep BountyBoy as the package name and use the following mapping to avoid restarting Phase 0.
+
+| Original phase | Repository evidence | Remaining work or boundary |
+|---|---|---|
+| 0 Foundation | Python CLI, isolated SQLite projects, tests and YAML validation | Keep existing validators. No Pydantic migration planned. |
+| 1 Discovery | sessions.Record retains position, origin, method, route label and optional status. actions.Reconciliation links sources to manual actions. | This is a limited import. Raw headers, cookies, parameters and bodies are unavailable to the matrix. A missing field means unknown. |
+| 2 Knowledge and 3 Playbooks | Project facts, versioned YAML and one CSRF definition | Modules 12 and 13 cover reusable citations, review ownership and publication. |
+| 4 Investigation | Three-state decisions, coverage, archive and new 14A matrix | Rows represent recorded actions. No automatic vulnerability identification. |
+| 5 Execution and 8 Burp CLI | Manual XML import and local regression evidence | Live adapters, active tests and automated reconnaissance are outside this offline plan. |
+| 6 Reporting and 7 Coordination | Saved reviews, comparison, replay and Markdown/JSON exports | Manual checkpoints and offline coordination remain in 15-17. |
+| 9 AI and 10 Validation | No runtime AI dependency. Two-visit synthetic exercise exists. | Keep AI deferred. Measure review effort under 18. |
+
+### 14A. Saved review matrix (implemented ahead of 11)
+
+Read one archived run, group by playbook and action, merge matching rule gaps and decisions, then render text or JSON. Preserve source and evidence IDs. This is the first part of Module 14. It can ship independently because it needs no new schema. The full property matrix still depends on Modules 11-13.
+
+**Acceptance**: Verify the first fixture narrows four checks to two unresolved checks. Preserve FALSE, undecided applicability, skipped actions and failed playbooks. Reject a different project or session. Read the first snapshot unchanged after a second visit.
+
+**Next development prompt for Module 11**: Use the two local fixtures to trace one action from import position through mapping to archived evidence. Compare the manual inputs needed by inventory, review and matrix. Record duplicate entries and elapsed review time. Test two roles and projects before proposing a schema change. Keep the archive immutable and document any missing provenance. Do not infer behavior from missing metadata.
+
+The original release goal and numbered milestones below remain as implementation history and backlog.
+
 **First release goal** — Browse an authorized application manually, import a saved Burp session into one project, and produce a repeatable CSRF control review offline. Every result should explain what was recorded, what remains unknown and which evidence supports it.
 
 You choose the pages and actions to visit. BountyBoy never clicks links, crawls, replays requests or calls an AI service. A session describes only what you visited. A reviewer decides whether to record a confirmed finding.

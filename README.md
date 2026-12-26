@@ -18,6 +18,21 @@ Choose a fresh project name for each creation. For CLI use alone install require
 
 See [workflow and roadmap](DEVELOPMENT_PLAN.md), [dashboard milestones](DASHBOARD_PLAN.md), [release checks](RELEASE_NOTES.md) and [progress](PROGRESS.md).
 
+## Review a saved run from the CLI
+
+Use the project and session that own the run. Replace alpha, first and RUN_ID with your saved identifiers.
+
+```powershell
+.\.venv\Scripts\python.exe -m bountyboy history alpha first
+.\.venv\Scripts\python.exe -m bountyboy matrix alpha first RUN_ID
+.\.venv\Scripts\python.exe -m bountyboy matrix alpha first RUN_ID --open
+.\.venv\Scripts\python.exe -m bountyboy matrix alpha first RUN_ID --open --json
+```
+
+Each table groups archived checks by manual action and playbook. TRUE means the recorded condition held. FALSE means it did not. UNKNOWN means the evidence was insufficient. A dash means no cell is displayed for that rule. The open filter hides TRUE checks and empty rows while retaining skips, errors and general gaps. It filters rule outcomes independently of reviewer notes and finding dispositions. JSON includes source pairs and evidence IDs.
+
+In the first local example, Settings has two TRUE checks. Redirect has two UNKNOWN checks because documentation and a local test result are missing. Neither is a confirmed finding. A new review is required to reflect new evidence.
+
 ## Dashboard
 
 Run the following from the project root. Replace projects with the directory containing your project folders. Open the printed launch link in a browser. Keep the link private and press Ctrl+C to stop the server.

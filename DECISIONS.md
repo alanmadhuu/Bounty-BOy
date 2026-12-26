@@ -9,3 +9,7 @@
 ## Module 10A
 
 Use a loopback-only service and a per-launch token stored in the browser tab. Load saved reviews through read-only SQLite connections. Cancel pending requests on selection changes and discard late results even if cancellation fails.
+
+## 14A - Use archived evidence first
+
+Move the read-only part of Module 14 ahead of Module 11. Use one saved project, session and run. Within each playbook, key cells by action and rule. Prefer the saved decision when a gap repeats it. Keep rule-less gaps visible separately. Never reinterpret a missing cell as FALSE. This requires no migration, live lookups or changes to review semantics.

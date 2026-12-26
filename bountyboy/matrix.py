@@ -1,0 +1,66 @@
+"""Read-only projection of archived decisions. No re-evaluation or live inventory."""
+
+
+def evidence_matrix(run, *, open_only=False):
+    report = run.report
+    mapping = report["reconciliation"]
+    books = []
+    for book in report["playbooks"]:
+        cells = {}
+        general = []
+        for gap in book["gaps"]:
+            if gap["rule_id"] is None:
+                general.append(gap)
+                continue
+            cells.setdefault(gap["action_id"], {})[gap["rule_id"]] = {
+                "result": "UNKNOWN", "explanation": gap["reason"],
+                "sources": gap["sources"], "evidence_ids": [],
+            }
+        # UNKNOWN decisions also appear as gaps. Retain the richer decision once.
+        for decision in book["decisions"]:
+            cells.setdefault(decision["action_id"], {})[decision["rule_id"]] = {
+                key: decision[key] for key in ("result", "explanation", "sources", "evidence_ids")
+            }
+        rows = []
+        for action in mapping["actions"]:
+            checks = cells.get(action["action_id"], {})
+            if open_only:
+                checks = {k: v for k, v in checks.items() if v["result"] != "TRUE"}
+                if not checks:
+                    continue
+            rows.append({**action, "checks": checks})
+        books.append({key: book[key] for key in ("playbook_id", "version", "status", "error")}
+                     | {"rows": rows, "gaps": general})
+    return {"project": mapping["project"], "session": run.session_id,
+            "run_id": run.id, "captured_at": report["captured_at"], "role": mapping["role"],
+            "skipped": mapping["skipped"], "playbooks": books, "import_gaps": report["import_gaps"]}
+
+
+def display_matrix(matrix):
+    yield f"Run {matrix['run_id']} | {matrix['role']} | {matrix['captured_at']}"
+    for item in matrix["skipped"]:
+        yield f"Skipped: {item}"
+    for gap in matrix["import_gaps"]:
+        yield f"Import: {gap['reason']}"
+    for book in matrix["playbooks"]:
+        yield f"{book['playbook_id']} v{book['version']} | {book['status']}"
+        if book["error"]:
+            yield f"Error: {book['error']}"
+        for gap in book["gaps"]:
+            if gap not in matrix["import_gaps"]:
+                yield f"{gap['reason']} {gap['sources']}"
+        rules = sorted({key for row in book["rows"] for key in row["checks"]})
+        if not book["rows"]:
+            yield "No matching action rows."
+            continue
+        yield " | ".join(["Action", *rules])
+        for row in book["rows"]:
+            label = f"{row['action_id']} {row['note']}"
+            if row["applicable"] is False:
+                label += " (inapplicable)"
+            yield " | ".join([label, *(row["checks"].get(r, {}).get("result", "-") for r in rules)])
+        for row in book["rows"]:
+            for rule, cell in row["checks"].items():
+                if cell["result"] != "TRUE":
+                    refs = ", ".join(f"{i}/{j}" for i, j in cell["sources"]) or "none"
+                    yield f"  {row['action_id']} {rule} [{refs}] {cell['explanation']}"

@@ -45,3 +45,7 @@ A temporary copy of the release project reproduced both visits. All four exports
 ## Dashboard release exercise
 
 The graphical workflow and two-visit report checks passed. See RELEASE_NOTES.md for the recorded keyboard checks, mobile layout fix and remaining accessibility and offline checks.
+
+## 14A - Offline review matrix (26 December 2026)
+
+Added matrix, --open and --json. All 229 Python tests passed with the existing .test-deps directory on PYTHONPATH. The local first visit reduced four displayed checks to two UNKNOWN checks. The second had no open checks. Tests covered cross-project and session rejection, historical stability, failed playbooks and FALSE results. No UI changes. Review time and duplicate entry savings remain unmeasured.
