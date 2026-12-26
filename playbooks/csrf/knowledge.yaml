@@ -1,0 +1,15 @@
+id: csrf-control
+version: 1
+owner: security-review
+citations:
+  - DEVELOPMENT_PLAN.md#6-csrf-control-review
+  - playbooks/csrf/setup.yaml
+purpose: Review documented CSRF protection and local regression evidence.
+assumptions:
+  - The reviewer mapped the action and its application version.
+limitations:
+  - A capture alone cannot establish enforcement.
+  - A local result applies only to its recorded context.
+evidence:
+  CSRF-001: Documentation for the mapped action and version.
+  CSRF-002: A matching local regression result.

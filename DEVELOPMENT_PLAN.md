@@ -333,6 +333,14 @@ Document which sanitized fields the current importer retains, what it deliberate
 
 **Module 11 implementation** — Use the existing inventory as the shared record. Within a project, import ID and position identify a capture. The session and file digest identify a repeated import. The reviewer groups distinct positions by mapping them to an action. See README.md for the Settings trace. Reuse the mapped version in document when omitted. Preserve explicit historical versions. No schema migration was needed. The fixture measures repeated inputs. Human review time remains unmeasured.
 
+## Implementation status for Modules 12 through 18
+
+The shared library and published review path are available. The saved matrix now includes evidence requirements. The CLI supports manual checkpoints, reviewer verdicts, source-bound local evidence intake and a persistent queue. See README.md for commands and PROGRESS.md for test results.
+
+The remaining work is to verify citation targets, define a revision path for CSRF beyond version 2, test simulated evidence rejection across all confirmation paths and verify reviewer identity beyond local labels. The queue covers unresolved rule checks. Add explicit handling for general gaps and completed checks. Verify restart and cancellation across separate processes and compare dashboard rendering with both exports.
+
+For Module 18, repeat the release exercise in a clean environment. Record accessibility, privacy, migration, offline behavior and elapsed review time. The automated fixtures cover part of this exercise. Keep optional AI deferred.
+
 ### 12. Reusable control knowledge library
 
 Separate general control documentation from Module 3's project observations. Give each definition an ID, version, citations, purpose, assumptions, required evidence, limitations and review owner. Start with the existing CSRF documentation. Keep draft, approved and retired versions distinguishable.

@@ -54,6 +54,36 @@ Each table groups archived checks by manual action and playbook. TRUE means the 
 
 In the first local example, Settings has two TRUE checks. Redirect has two UNKNOWN checks because documentation and a local test result are missing. Neither is a confirmed finding. A new review is required to reflect new evidence.
 
+## Reuse CSRF guidance across projects
+
+Keep the shared SQLite library outside the repository and project directories. The sample YAML is a draft. Review its citations, evidence requirements and limitations before registering it. Replace reviewer with your own reviewer ID. Register and publish once per revision.
+
+```powershell
+python -m bountyboy register ..\controls.db playbooks/csrf/knowledge.yaml
+python -m bountyboy publish ..\controls.db playbooks/csrf/setup.yaml csrf-control 1 reviewer
+python -m bountyboy review alpha first --published ..\controls.db csrf 2
+python -m bountyboy review beta first --published ..\controls.db csrf 2
+```
+
+Each project needs its own session and mapped actions. CSRF-001 asks for documentation and CSRF-002 asks for a matching local result. The matrix shows each requirement alongside the saved decision. The publication includes the reviewer, approval time and knowledge revision. The default review command still loads the original YAML directly.
+
+Use retire with the library path, playbook ID and version to stop new published reviews. Use retire-control with the control ID and version to retire all linked publications. Existing runs replay from their archived inputs.
+
+## Resume a manual review
+
+Use the returned run ID and an unresolved task ID from queue. The first queue call assigns the tasks to the named reviewer. Repeat it to see the current state. Use a unique request ID per change and reuse it on retries.
+
+```powershell
+python -m bountyboy queue alpha first RUN_ID reviewer
+python -m bountyboy checkpoint alpha first RUN_ID csrf/1/CSRF-002 reviewer paused "Awaiting local result" req1
+python -m bountyboy checkpoint alpha first RUN_ID csrf/1/CSRF-002 reviewer pending "Resume review" req2
+python -m bountyboy checkpoint alpha first RUN_ID csrf/1/CSRF-002 reviewer completed "Missing evidence" req3 --verdict INCONCLUSIVE
+```
+
+Use cancelled with a reason to close an unfinished task. Use NOT_TESTED to record a skipped check. Add --evidence ID for each archived evidence reference and --limitations for scope. CONFIRMED_VULNERABLE requires --impact and a verified failing local suite result for the check. Reviewer IDs are local labels. The verdict is separate from coverage and finding counts.
+
+Use result alpha first OUTPUT_REF --source 1/1 to validate the selected source and current context. Run a fresh review with the same publication to evaluate new evidence. The earlier task history stays with its original run.
+
 ## Dashboard
 
 Run the following from the project root. Replace projects with the directory containing your project folders. Open the printed launch link in a browser. Keep the link private and press Ctrl+C to stop the server.

@@ -42,6 +42,9 @@ def report_data(run: SavedRun):
                 confirmed[link.finding_id].append(check)
     context = observations[0]["context"] if observations else run.snapshot.get("context", {})
     return {
+        **({"tasks": list(run.tasks)} if run.tasks else {}),
+        **({"publications": [p["publication"] for p in run.policies if "publication" in p]}
+           if any("publication" in p for p in run.policies) else {}),
         "project": mapping["project"], "session_id": run.session_id, "role": mapping["role"],
         "build": context.get("build"), "environment": context.get("environment"),
         "run_id": run.id, "captured_at": _utc(coverage["captured_at"]),
@@ -148,6 +151,18 @@ def markdown(data):
         lines.append(f"- {_text(note['reviewer'])} · {_text(note['disposition'])} · {_text(note['note'])}")
     if not data["notes"]:
         lines.append("None.")
+    for publication in data.get("publications", []):
+        knowledge = publication["knowledge"]
+        lines.extend(["", "## Knowledge revision", "",
+                      f"- {_text(knowledge['id'])} v{knowledge['version']} | {_text(publication['reviewer'])}"])
+    if data.get("tasks"):
+        lines.extend(["", "## Review tasks", ""])
+        for task in data["tasks"]:
+            lines.append(f"- {_text(task['task'])} | {_text(task['state'])} | {_text(task['reviewer'])}")
+            for event in task["events"]:
+                refs = ", ".join(map(str, event["evidence"])) or "none"
+                lines.append(f"  - {_text(event['verdict'])} | {_text(event['reason'])} | "
+                             f"{_text(event['limitations'])} | {_text(event['impact'])} | Evidence {refs}")
     return "\n".join(lines) + "\n"
 
 

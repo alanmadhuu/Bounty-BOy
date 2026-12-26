@@ -5,10 +5,10 @@ import re
 from pathlib import Path
 
 from .coverage import FindingLink
-from .history import (_digest, _encode, _policy, _save, _submission, add_review_note,
+from .history import (archived_book, _digest, _encode, _policy, _save, _submission, add_review_note,
                       load_run)
 from .knowledge import inventory
-from .playbooks import load_playbook, validate_playbook
+from .playbooks import load_playbook
 from .storage import validate_name
 
 
@@ -72,7 +72,7 @@ def decision(store, project, run, data, submission):
         if link in links:
             raise ValueError("Already confirmed")
         links.append(link)
-    books = [validate_playbook(p["definition"]) for p in run.policies]
+    books = [archived_book(p) for p in run.policies]
     note = (reviewer, f"Finding {finding} · Review {run.id[:8]} · {rationale}", "confirmed")
     return _save(store, project, run.snapshot, books, run.selected, run.scopes, links,
                  submission=submission, note=note)

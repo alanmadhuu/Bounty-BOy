@@ -1,7 +1,7 @@
 """Project-local archives of validated playbooks, evidence and coverage decisions."""
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 from uuid import uuid4
@@ -46,7 +46,21 @@ def _policy(book: Playbook):
                    "review_message": rule.review_message} for rule in book.rules],
     }
     validate_playbook(data)
-    return {"definition": data, "digest": _digest(_encode(data)), "validation": "valid"}
+    policy = {"definition": data, "digest": _digest(_encode(data)), "validation": "valid"}
+    if book.publication:
+        publication = json.loads(book.publication)
+        if validate_playbook(publication.pop("definition")) != replace(book, publication=None):
+            raise HistoryError("Published playbook differs from its approved definition")
+        policy["publication"] = publication
+    return policy
+
+
+def archived_book(policy):
+    book = validate_playbook(policy["definition"])
+    if "publication" in policy:
+        publication = {**policy["publication"], "definition": policy["definition"]}
+        return replace(book, publication=_encode(publication))
+    return book
 
 
 def _checked_text(value):
@@ -54,7 +68,7 @@ def _checked_text(value):
         approved_text("archive text", value)
     elif isinstance(value, dict):
         for key, item in value.items():
-            if key not in {"captured_at", "recorded_at", "started_at", "executed_at", "superseded_at"}:
+            if key not in {"approved_at", "captured_at", "recorded_at", "started_at", "executed_at", "superseded_at"}:
                 _checked_text(item)
     elif isinstance(value, (tuple, list)):
         for item in value:
@@ -79,6 +93,7 @@ class SavedRun:
     findings: tuple[FindingLink, ...]
     report: dict
     notes: tuple[dict, ...]
+    tasks: tuple[dict, ...] = ()
 
 
 def _submission(db, submission, *, readonly=False):
@@ -179,9 +194,13 @@ def load_run(store, project, run_id, *, readonly=False):
         notes = tuple(dict(zip(("recorded_at", "reviewer", "note", "disposition"), note))
                       for note in db.execute("""SELECT recorded_at, reviewer, note, disposition
                                               FROM review_notes WHERE run_id=? ORDER BY id""", (run_id,)))
+        tasks = ()
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='review_tasks'").fetchone():
+            tasks = tuple(json.loads(row[0]) for row in db.execute(
+                "SELECT content FROM review_tasks WHERE run_id=? ORDER BY task", (run_id,)))
     return SavedRun(run_id, session, created, engine, digest, data, tuple(result["policies"]),
                     tuple(result["selected"]), result["scopes"],
-                    tuple(FindingLink(**link) for link in result["findings"]), result["report"], notes)
+                    tuple(FindingLink(**link) for link in result["findings"]), result["report"], notes, tasks)
 
 
 def replay_run(store, project, run_id, *, readonly=False) -> CoverageReport:
@@ -307,6 +326,12 @@ def restore_run(source, target, project, run_id):
                       (run.snapshot_digest,)).fetchone()[0] != _encode(run.snapshot):
             raise HistoryError("Destination snapshot digest mismatch")
         db.execute("INSERT INTO review_runs VALUES (?, ?, ?, ?, ?, ?, ?)", row)
+        if run.tasks:
+            db.execute("""CREATE TABLE IF NOT EXISTS review_tasks (
+                run_id TEXT REFERENCES review_runs(id), task TEXT, content TEXT,
+                PRIMARY KEY(run_id, task))""")
+            db.executemany("INSERT INTO review_tasks VALUES (?,?,?)",
+                           [(run.id, entry["task"], _encode(entry)) for entry in run.tasks])
         db.executemany("""INSERT INTO review_notes(run_id, recorded_at, reviewer, note, disposition)
                           VALUES (?, ?, ?, ?, ?)""",
                        [(run_id, n["recorded_at"], n["reviewer"], n["note"], n["disposition"])

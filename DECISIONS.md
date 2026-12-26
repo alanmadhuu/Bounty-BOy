@@ -17,3 +17,9 @@ Move the read-only part of Module 14 ahead of Module 11. Use one saved project, 
 ## Module 11 — Documentation version
 
 Resolve an omitted documentation version inside the evidence write transaction using the selected session and source pair. Require a mapped capture. Store the resolved version with the evidence so replay retains the original value. Explicit versions support historical documentation. Keep source selection manual because an action may cover several captures.
+
+## Modules 12 through 17
+
+Use a separate SQLite library for registered knowledge and published playbooks. YAML drafts remain editable. Registration copies the definition once per ID and version. Publication binds a validated rule set to one knowledge revision and records the reviewer. Archive the approved inputs with each published review. Keep the existing direct YAML path for compatibility.
+
+Use project-local tasks keyed by run, playbook, action and rule. Preserve task events separately from coverage. A request ID makes retries idempotent. Reviewer ownership uses local labels. New evidence requires a fresh review. A verified local suite failure and documented impact are required for a confirmed task verdict.

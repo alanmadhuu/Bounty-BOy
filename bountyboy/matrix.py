@@ -4,6 +4,8 @@
 def evidence_matrix(run, *, open_only=False):
     report = run.report
     mapping = report["reconciliation"]
+    publications = {p["definition"]["id"]: p["publication"]
+                    for p in getattr(run, "policies", ()) if "publication" in p}
     books = []
     for book in report["playbooks"]:
         cells = {}
@@ -29,8 +31,16 @@ def evidence_matrix(run, *, open_only=False):
                 if not checks:
                     continue
             rows.append({**action, "checks": checks})
+        if book["playbook_id"] in publications:
+            publication = publications[book["playbook_id"]]
+            knowledge = publication["knowledge"]
+            for row in rows:
+                for rule, check in row["checks"].items():
+                    check["required_evidence"] = knowledge["evidence"][rule]
         books.append({key: book[key] for key in ("playbook_id", "version", "status", "error")}
                      | {"rows": rows, "gaps": general})
+        if book["playbook_id"] in publications:
+            books[-1]["publication"] = publication
     return {"project": mapping["project"], "session": run.session_id,
             "run_id": run.id, "captured_at": report["captured_at"], "role": mapping["role"],
             "skipped": mapping["skipped"], "playbooks": books, "import_gaps": report["import_gaps"]}
@@ -44,6 +54,9 @@ def display_matrix(matrix):
         yield f"Import: {gap['reason']}"
     for book in matrix["playbooks"]:
         yield f"{book['playbook_id']} v{book['version']} | {book['status']}"
+        if "publication" in book:
+            knowledge = book["publication"]["knowledge"]
+            yield f"Knowledge {knowledge['id']} v{knowledge['version']}"
         if book["error"]:
             yield f"Error: {book['error']}"
         for gap in book["gaps"]:
@@ -62,5 +75,7 @@ def display_matrix(matrix):
         for row in book["rows"]:
             for rule, cell in row["checks"].items():
                 if cell["result"] != "TRUE":
+                    if "required_evidence" in cell:
+                        yield f"  {row['action_id']} {rule} needs {cell['required_evidence']}"
                     refs = ", ".join(f"{i}/{j}" for i, j in cell["sources"]) or "none"
                     yield f"  {row['action_id']} {rule} [{refs}] {cell['explanation']}"

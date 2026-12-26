@@ -67,3 +67,9 @@ All 228 Python tests and six JavaScript tests passed after the CSS change. The w
 - First visit a45efb73c4134365968f758af9f73e81 · [Markdown](release-check-20261226/dashboard/live/a/reports/first.md) · [JSON](release-check-20261226/dashboard/live/a/reports/first.json)
 - Repeat a5a47e604781426b944365e630e1503e
 - Second visit 624043fd302a485fbb75739536ae1c13 · [Markdown](release-check-20261226/dashboard/live/a/reports/second.md) · [JSON](release-check-20261226/dashboard/live/a/reports/second.json)
+
+## Offline library and review tasks
+
+The automated exercise used tests/burp-demo.xml, playbooks/csrf/knowledge.yaml and playbooks/csrf/setup.yaml. The shared publication produced TRUE for documented Settings in Alpha and UNKNOWN in Beta. The fixture paused and resumed a review and exported its verdict in Markdown and JSON. Replay passed after retirement.
+
+Run python -m pytest -q with .test-deps on PYTHONPATH and node --test tests/dashboard-*.test.js. The existing Windows environment passed 237 Python tests in 18.35 seconds and six JavaScript tests. The clean setup, manual browser checks and end-to-end timing remain pending.

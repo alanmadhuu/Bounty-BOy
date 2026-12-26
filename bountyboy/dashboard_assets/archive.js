@@ -106,6 +106,13 @@ function visitColumn(data) {
     for (const gap of book.gaps) addLine(column, "p", gap.reason);
     if (book.error) addLine(column, "p", book.error);
   }
+  for (const task of data.tasks || []) {
+    addLine(column, "h3", [task.task, task.state, task.reviewer].join(" | "));
+    for (const event of task.events) {
+      addLine(column, "p", [event.verdict, event.reason, event.impact, event.limitations,
+        event.evidence.length ? "Evidence " + event.evidence.join(", ") : ""].filter(Boolean).join(" | "));
+    }
+  }
   if (data.skipped.length) addLine(column, "p", "Skipped · " + data.skipped.join(", "));
   return column;
 }

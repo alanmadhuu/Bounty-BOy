@@ -167,3 +167,34 @@ def test_note_privacy_and_project_isolation(project):
     project.create("other", ["https://demo.test"])
     with pytest.raises(HistoryError, match="not found"):
         load_run(project, "other", run_id)
+
+
+@pytest.mark.parametrize("verdict", [
+    "POTENTIALLY_VULNERABLE", "INCONCLUSIVE", "NO_ISSUE_OBSERVED",
+    "NOT_APPLICABLE", "NOT_TESTED", "CONFIRMED_VULNERABLE",
+])
+def test_task_verdicts(project, verdict):
+    from bountyboy import tasks
+
+    args = (project, "demo", "visit")
+    set_context(*args, build="build-2", environment="local")
+    require_cases(*args, 1, 1, ["settings-form"])
+    result = RegressionRun("failure", "settings-form", "local_suite", "build-2", "local",
+                           "member", datetime.now(timezone.utc), "failure", "2.0", "fail", "Suite result")
+    write_suite_output(*args, 1, 1, result)
+    evidence = import_run(*args, 1, 1, result)
+    run_id = save_run(*args, [load_playbook(CSRF)], ["csrf"])
+    run = load_run(project, "demo", run_id)
+    task, = tasks.queue(project, "demo", run, "reviewer")
+    key = task["task"]
+    with pytest.raises(ValueError, match="different reviewer"):
+        tasks.checkpoint(project, "demo", run, key, "other", "paused", "Question", "pause")
+    with pytest.raises(ValueError, match="verified local"):
+        tasks.checkpoint(project, "demo", run, key, "reviewer", "completed", "Check", "confirm",
+                         verdict="CONFIRMED_VULNERABLE")
+    tasks.checkpoint(project, "demo", run, key, "reviewer", "completed", "Reviewed", "finish",
+                     verdict=verdict, evidence=[evidence], impact="Local test impact")
+    saved = load_run(project, "demo", run_id)
+    assert saved.tasks[0]["events"][0]["verdict"] == verdict
+    assert saved.report == run.report
+    replay_run(project, "demo", run_id)

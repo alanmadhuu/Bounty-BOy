@@ -68,7 +68,8 @@ def test_full_workflow(terminal, monkeypatch):
     call("document", *args, "1/1", "spec", "Session-bound protection")
     run = demo_run("first")
     write_suite_output(store, *args, 1, 1, run)
-    assert "Evidence 2" in call("result", *args, run.output_ref)
+    call("result", *args, run.output_ref, "--source", "1/2", expected=1)
+    assert "Evidence 2" in call("result", *args, run.output_ref, "--source", "1/1")
 
     def offline(*args, **kwargs):
         pytest.fail("Network use in offline workflow")

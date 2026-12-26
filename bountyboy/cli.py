@@ -12,6 +12,7 @@ from .actions import preview_reconciliation, reconcile_action
 from .coverage import FindingLink
 from .csrf import record_csrf_evidence
 from .history import add_review_note, compare_runs, list_runs, load_run, replay_run, rerun_on_snapshot, save_run
+from . import library, tasks
 from .playbooks import load_playbook
 from .privacy import preview_text
 from .regression import import_output, require_cases, set_context, supersede_run
@@ -79,6 +80,7 @@ def parser():
     document.add_argument("label")
     document.add_argument("summary")
     result = command("result", "Import a sanitized local suite result from project evidence")
+    result.add_argument("--source", type=_source, help="Require this capture and current local context")
     result.add_argument("reference", help="Output reference without the .json extension")
     resolve = command("resolve", "Supersede a conflicting suite result")
     resolve.add_argument("old", type=int)
@@ -86,11 +88,33 @@ def parser():
     resolve.add_argument("reviewer")
     resolve.add_argument("rationale")
     review = command("review", "Save a review, using the CSRF playbook by default")
-    review.add_argument("--playbook", type=Path, action="append")
+    selection = review.add_mutually_exclusive_group()
+    selection.add_argument("--playbook", type=Path, action="append")
+    selection.add_argument("--published", nargs=3, metavar=("LIBRARY", "ID", "VERSION"))
+    for name in ("register", "publish", "retire", "retire-control"):
+        task = commands.add_parser(name)
+        task.add_argument("library", type=Path)
+        if name in ("register", "publish"):
+            task.add_argument("draft", type=Path)
+        if name != "register":
+            task.add_argument("id")
+            task.add_argument("version", type=int)
+        if name == "publish":
+            task.add_argument("reviewer")
     review.add_argument("--select", action="append", metavar="ID")
     review.add_argument("--from-run", help="Use an earlier snapshot")
     review.add_argument("--confirm", action="append", nargs=4, default=[],
                         metavar=("PLAYBOOK", "ACTION", "RULE", "FINDING"))
+    queue = command("queue", "List or initialize unresolved checks for a reviewer")
+    queue.add_argument("run")
+    queue.add_argument("reviewer")
+    checkpoint = command("checkpoint", "Save a manual review decision")
+    for field in ("run", "task", "reviewer", "state", "reason", "request"):
+        checkpoint.add_argument(field)
+    checkpoint.add_argument("--verdict", choices=tasks.VERDICTS)
+    checkpoint.add_argument("--evidence", type=int, action="append", default=[])
+    checkpoint.add_argument("--limitations", default="")
+    checkpoint.add_argument("--impact", default="")
     matrix = command("matrix", "Show archived checks by manual action")
     matrix.add_argument("run")
     matrix.add_argument("--open", action="store_true", help="Show only FALSE and UNKNOWN checks")
@@ -156,11 +180,17 @@ def _import_preview(store, args):
 
 
 def _result(store, args):
-    print(f"Evidence {import_output(store, args.project, args.session, args.reference)}")
+    evidence = import_output(store, args.project, args.session, args.reference, expected_source=args.source)
+    print(f"Evidence {evidence}")
+    print("Run review to evaluate current evidence in a new snapshot.")
 
 
 def _review(store, args):
-    books = [load_playbook(path) for path in args.playbook or [CSRF]]
+    if args.published:
+        path, name, version = args.published
+        books = [library.published(path, name, int(version))]
+    else:
+        books = [load_playbook(path) for path in args.playbook or [CSRF]]
     selected = args.select or [book.id for book in books]
     if args.from_run:
         _run(store, args, args.from_run)
@@ -179,6 +209,14 @@ def _review(store, args):
 def execute(args):
     store = ProjectStore(args.root)
     cmd = args.command
+    if cmd == "register":
+        return _print(library.register(args.library, args.draft))
+    if cmd == "publish":
+        return _print(library.publish(args.library, args.draft, args.id, args.version, args.reviewer))
+    if cmd == "retire-control":
+        return library.retire_control(args.library, args.id, args.version)
+    if cmd == "retire":
+        return library.retire(args.library, args.id, args.version)
     if cmd == "projects":
         if store.root.is_dir():
             for path in sorted(store.root.iterdir()):
@@ -226,7 +264,13 @@ def execute(args):
         _compare(store, args)
     else:
         run = _run(store, args, args.run)
-        if cmd == "matrix":
+        if cmd == "queue":
+            _print(tasks.queue(store, project, run, args.reviewer))
+        elif cmd == "checkpoint":
+            tasks.checkpoint(store, project, run, args.task, args.reviewer, args.state,
+                             args.reason, args.request, verdict=args.verdict, evidence=args.evidence,
+                             limitations=args.limitations, impact=args.impact)
+        elif cmd == "matrix":
             data = evidence_matrix(run, open_only=args.open)
             if args.json:
                 _print(data)

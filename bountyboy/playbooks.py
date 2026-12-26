@@ -48,6 +48,7 @@ class Playbook:
     version: int
     facts: tuple[tuple[str, str], ...]
     rules: tuple[Rule, ...]
+    publication: str | None = None
 
 
 class _Loader(yaml.SafeLoader):
@@ -193,7 +194,7 @@ def validate_playbook(data):
     return playbook
 
 
-def load_playbook(path):
+def read_yaml(path):
     with Path(path).open("rb") as stream:
         content = stream.read(MAX_BYTES + 1)
     if len(content) > MAX_BYTES:
@@ -204,4 +205,8 @@ def load_playbook(path):
         raise
     except (yaml.YAMLError, ValueError, OverflowError) as exc:
         raise PlaybookError(f"Invalid YAML: {exc}") from exc
-    return validate_playbook(data)
+    return data
+
+
+def load_playbook(path):
+    return validate_playbook(read_yaml(path))

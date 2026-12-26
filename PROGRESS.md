@@ -53,3 +53,9 @@ Added matrix, --open and --json. All 229 Python tests passed with the existing .
 ## Module 11 — Settings trace and version reuse
 
 The first fixture required two entries of 2.0 for Settings. The shortened document command requires one entry across mapping and documentation. The source pair remains explicit. Verified both imported GET records, missing initial mapping, rejection of early and cross-session documentation, explicit version on the second visit, and unchanged archived reports. All 229 Python tests passed using .test-deps in 25.33 seconds. This is suite runtime. Human review time remains unmeasured.
+
+## Modules 12 through 18
+
+Implemented the library, publication, evidence requirements in the matrix, manual checkpoints, verdicts and a persistent queue. The two-project fixture reused csrf-control v1 with csrf v2. Alpha had documentation and Beta did not. Both archives replayed after retirement. Tested revised knowledge with a separate playbook ID because the existing CSRF validator requires version 2. Tested all six verdicts, repeated pause requests, resume, reviewer mismatch, source mismatch and both export formats.
+
+237 Python tests and six JavaScript tests passed. Module 18 remains open for the clean release exercise and manual checks listed in DEVELOPMENT_PLAN.md.
