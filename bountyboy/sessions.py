@@ -230,18 +230,26 @@ def preview_burp(store, project, session_id, source, routes=None, *,
     source = Path(source).resolve()
     if source.is_relative_to(store.root):
         raise ValueError("Keep exports outside the project storage directory")
+    with source.open("rb") as stream:
+        return preview_stream(store, project, session_id, stream, routes, limits=limits, cancelled=cancelled)
+
+
+def preview_stream(store, project, session_id, stream, routes=None, *, limits=ImportLimits(), cancelled=None, include_scope=False):
+    """Parse a bounded stream without writing raw traffic or modifying project data."""
+    validate_name(session_id, "session ID")
     routes = dict(routes or {})
     for label in routes.values():
         validate_name(label, "route label")
-    with store.open(project) as db:
+    with store.open(project, readonly=True) as db:
         if not db.execute("SELECT 1 FROM session_log WHERE session_id=?", (session_id,)).fetchone():
             raise ValueError("Unknown session")
         allowed = {row[0] for row in db.execute("SELECT origin FROM origins")}
-    with source.open("rb") as stream:
-        return Preview(project, session_id, *_read_burp(stream, allowed, routes, limits, cancelled))
+
+    preview = Preview(project, session_id, *_read_burp(stream, allowed, routes, limits, cancelled))
+    return (preview, frozenset(allowed)) if include_scope else preview
 
 
-def save_preview(store, preview):
+def save_preview(store, preview, *, expected_scope=None):
     from .knowledge import ensure_schema, log_event
 
     reasons = {"invalid_metadata", "invalid_url", "outside_scope", "unsupported_method", "invalid_status"}
@@ -265,6 +273,8 @@ def save_preview(store, preview):
                           (preview.session_id,)).fetchone():
             raise ValueError("Unknown session")
         allowed = {row[0] for row in db.execute("SELECT origin FROM origins")}
+        if expected_scope is not None and allowed != expected_scope:
+            raise ValueError("Project scope changed. Preview the file again.")
         if any(record.origin not in allowed for record in preview.records):
             raise ValueError("Origin outside project scope")
         existing = db.execute(

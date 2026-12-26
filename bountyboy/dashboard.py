@@ -1,4 +1,4 @@
-"""Read-only local dashboard. Launch with python -m bountyboy.dashboard --root PROJECTS."""
+"""Local session and review dashboard. Launch with python -m bountyboy.dashboard --root PROJECTS."""
 
 import argparse
 import hmac
@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .dashboard_import import Previews, post
 from .coverage import CoverageStatus
 from .history import HistoryError, list_runs, load_run
 from .dashboard_details import action_table, source_links, text
@@ -38,6 +39,11 @@ def projects(store):
         except (ValueError, OSError, sqlite3.Error):
             continue
     return options(names)
+
+
+def scope(store, project):
+    with store.open(project, readonly=True) as db:
+        return ", ".join(row[0] for row in db.execute("SELECT origin FROM origins ORDER BY origin"))
 
 
 def sessions(store, project):
@@ -150,6 +156,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_POST(self):
+        origin = self.server.origin
+        if (self.headers.get("Host") != origin.removeprefix("http://")
+                or self.headers.get("Origin") != origin
+                or self.headers.get("Sec-Fetch-Site") == "cross-site"
+                or not hmac.compare_digest(self.headers.get("X-Dashboard-Token", "").encode(),
+                                           self.server.token.encode())):
+            return self.send_content(403, "Request denied", "text/plain")
+        post(self)
+
     def do_GET(self):
         origin = self.server.origin
         if (self.headers.get("Host") != origin.removeprefix("http://")
@@ -157,7 +173,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"):
             return self.send_content(403, "Request denied", "text/plain")
         url = urlsplit(self.path)
-        assets = {"/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
+        assets = {"/imports.js": ("imports.js", "text/javascript"), "/": ("index.html", "text/html"), "/dashboard.css": ("dashboard.css", "text/css"),
                   "/dashboard.js": ("dashboard.js", "text/javascript")}
         if url.path in assets:
             filename, kind = assets[url.path]
@@ -165,7 +181,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("X-Dashboard-Token", "").encode(),
                                    self.server.token.encode()):
             return self.send_content(403, "Open the dashboard using its launch link.", "text/plain")
-        endpoints = {"/projects": (projects, ()), "/sessions": (sessions, ("project",)),
+        endpoints = {"/scope": (scope, ("project",)), "/projects": (projects, ()), "/sessions": (sessions, ("project",)),
                      "/runs": (runs, ("project", "session")), "/review": (review, ("project", "session", "run"))}
         if url.path not in endpoints:
             return self.send_content(404, "Unavailable", "text/plain")
@@ -190,6 +206,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 def create_server(root, port=0):
     server = ThreadingHTTPServer(("127.0.0.1", port), DashboardHandler)
+    server.previews = Previews()
     server.store = ProjectStore(root)
     server.token = secrets.token_urlsafe(32)
     server.origin = f"http://127.0.0.1:{server.server_port}"
@@ -197,7 +214,7 @@ def create_server(root, port=0):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Read-only BountyBoy reviews")
+    parser = argparse.ArgumentParser(description="BountyBoy sessions and saved reviews")
     parser.add_argument("--root", required=True, type=Path, help="Folder containing the project directories")
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()

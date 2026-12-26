@@ -3,18 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BountyBoy · Saved reviews</title>
+  <title>BountyBoy · Sessions and reviews</title>
   <link rel="stylesheet" href="/dashboard.css">
   <script defer src="/dashboard.js"></script>
+  <script defer src="/imports.js"></script>
 </head>
 <body>
-  <nav><div><b>BountyBoy</b><span>Read-only reviews</span></div></nav>
+  <nav><div><b>BountyBoy</b><span>Sessions and reviews</span></div></nav>
   <div class="workspace">
     <section class="selectors" aria-label="Review selection">
       <label>Project<select id="project" disabled></select></label>
       <label>Session<select id="session" disabled></select></label>
       <label>Saved run<select id="run" disabled></select></label>
     </section>
+    <section class="workspace-tools" aria-label="Project and session tools">
+      <details id="new-project">
+        <summary>New project</summary>
+        <form id="create">
+          <label>Project ID<input name="project" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]*"></label>
+          <label>Authorized origins, one per line<textarea name="origins" required placeholder="https://demo.test"></textarea></label>
+          <button>Create project</button>
+        </form>
+      </details>
+      <details id="new-session" hidden>
+        <summary>New session</summary>
+        <form id="session-form">
+          <label>Session ID<input name="session" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]*"></label>
+          <label>Role<input name="role" required></label>
+          <label>Visited actions, one per line<textarea name="actions"></textarea></label>
+          <label>Skipped steps, one per line<textarea name="skipped"></textarea></label>
+          <button>Create session</button>
+        </form>
+      </details>
+      <details id="import" hidden>
+        <summary>Import Burp XML</summary>
+        <p id="scope"></p>
+        <form id="upload">
+          <label>Local XML export<input name="file" type="file" accept=".xml" required></label>
+          <label>Route labels, one per line<textarea name="routes" placeholder="/settings=settings"></textarea></label>
+          <button>Preview import</button>
+        </form>
+        <section id="preview" hidden>
+          <p id="counts"></p>
+          <div class="table-wrap"><table><thead><tr><th>Position</th><th>Origin</th><th>Method</th><th>Label</th><th>Status</th></tr></thead>
+            <tbody id="records"></tbody></table></div>
+          <p id="page"></p>
+          <button id="previous">Previous</button><button id="next">Next</button>
+          <button id="save">Approve labels and save</button><button id="cancel">Cancel</button>
+        </section>
+      </details>
+    </section>
+    <p id="feedback" role="status"></p>
     <p id="message" role="status">Loading projects…</p>
     <main id="overview"></main>
   </div>

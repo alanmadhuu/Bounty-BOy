@@ -18,7 +18,7 @@ Choose a fresh project name for each creation. For CLI use alone install require
 
 See [workflow and roadmap](DEVELOPMENT_PLAN.md), [dashboard milestones](DASHBOARD_PLAN.md), [release checks](RELEASE_NOTES.md) and [progress](PROGRESS.md).
 
-## Read-only dashboard
+## Dashboard
 
 Run the following from the project root. Replace projects with the directory containing your project folders. Open the printed launch link in a browser. Keep the link private and press Ctrl+C to stop the server.
 
@@ -28,6 +28,12 @@ Run the following from the project root. Replace projects with the directory con
 
 The first available project, session and most recent run load automatically. Select a coverage status to filter the playbook list. Select it again to clear the filter.
 
-Run the delayed-response regression test with Node.js using `node --test tests/dashboard-selection.test.js`.
+Run the dashboard JavaScript tests with Node.js using `node --test tests/dashboard-selection.test.js tests/dashboard-import.test.js`.
 
 In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select the result to jump to its explanation. Select an import position or evidence number to inspect the archived record. The result and coverage filters operate independently.
+
+### Create a session and preview an import
+
+Use New project to enter an ID and one authorized origin per line. Select the project and use New session to record the role, visited actions and skipped steps. Use Import Burp XML to select the local file and enter route labels such as /settings=settings. Review the accepted, excluded and unreadable rows. Approve labels and save within five minutes, or cancel to discard the preview. Switching projects or sessions clears the preview. If scope changes, preview again.
+
+The dashboard writes projects, sessions and approved imports. Saved reviews remain read-only.

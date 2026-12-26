@@ -62,3 +62,15 @@ thead { font-size: 13px; color: #53657b; }
 .records p { margin-top: 6px; }
 a { color: #154f97; text-underline-offset: 3px; }
 :target { outline: 2px solid #397add; outline-offset: 3px; scroll-margin: 20px; }
+
+.workspace-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.workspace-tools details { border: 1px solid #d8e1ec; background: white; border-radius: 9px; padding: 12px 16px; }
+.workspace-tools details[open] { flex-basis: 100%; }
+.workspace-tools summary { font-weight: 600; color: #154f97; }
+.workspace-tools form:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; margin-top: 16px; align-items: end; }
+.workspace-tools input, .workspace-tools textarea { width: 100%; display: block; padding: 9px; margin-top: 6px; border: 1px solid #bccadd; border-radius: 6px; font: inherit; }
+.workspace-tools button { margin: 6px 6px 0 0; }
+.workspace-tools button:disabled { opacity: .6; cursor: default; }
+#save { background: #154f97; color: white; }
+#feedback, #scope, #counts, #page { margin-top: 12px; }
+#feedback:empty { display: none; }

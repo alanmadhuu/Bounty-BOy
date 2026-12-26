@@ -8,7 +8,7 @@ const empty = ["No projects found.", "No sessions in this project.", "No saved r
 let generation = 0;
 let controller;
 
-async function load(start) {
+async function load(start, preferred = {}) {
   const current = ++generation;
   controller?.abort();
   controller = new AbortController();
@@ -44,9 +44,14 @@ async function load(start) {
         return;
       }
       select.disabled = false;
+      if (preferred[select.id]) select.value = preferred[select.id];
     }
   } catch {
     if (current === generation) message.textContent = "Dashboard unavailable. Reload to retry.";
+  } finally {
+    if (current === generation && start < 2 && typeof document.dispatchEvent === "function") {
+      document.dispatchEvent(new Event("selection-ready"));
+    }
   }
 }
 

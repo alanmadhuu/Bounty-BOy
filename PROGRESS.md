@@ -17,3 +17,9 @@ The first visit showed partial coverage and two review items. The second showed 
 The action table filters by result and links each decision to its explanation, capture positions and attached evidence. The evidence panel shows version, test context, verification and supersession. Missing captures and undecided applicability appear as unresolved checks.
 
 All 205 Python tests and both JavaScript tests passed. The checks covered all five coverage statuses, a fully evaluated FALSE result, empty selection, failed playbooks, missing required cases, stale results, conflicting results, supersession and grouped captures. All eight decisions across the two saved visits matched their JSON references and explanations. Database contents remained unchanged. Manual graphical and keyboard checks remain open.
+
+## Module 10C
+
+Project and session creation, scoped XML preview, route approval, cancel and save are available in the dashboard. Preview references expire after five minutes and are bound to project and session. A scope change invalidates the preview.
+
+The 212 Python tests and three JavaScript tests passed. The demo export yielded 200, 302 and 200. Exact and concurrent retries produced one import with three records. Cancellation and an injected write failure preserved database bytes. Mixed-scope input saved only the authorized record. The service accepted 20,000 records and rejected 20,001, malformed XML and stale references. A delayed response after switching projects was discarded. Manual graphical verification remains open.
