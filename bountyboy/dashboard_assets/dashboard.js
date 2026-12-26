@@ -59,14 +59,25 @@ overview.addEventListener("click", event => {
     item.setAttribute("aria-pressed", String(active && item === button));
   }
   let visible = 0;
-  for (const row of overview.querySelectorAll("tbody tr")) {
+  for (const row of overview.querySelectorAll("#coverage tbody tr")) {
     row.hidden = active && row.dataset.status !== button.dataset.status;
     if (!row.hidden) visible++;
   }
   document.getElementById("empty-filter").hidden = visible > 0;
 });
 
-if (location.hash) {
+overview.addEventListener("change", event => {
+  if (event.target.id !== "result-filter") return;
+  const result = event.target.value;
+  let visible = 0;
+  for (const row of overview.querySelectorAll("#actions tbody tr")) {
+    row.hidden = Boolean(result && row.dataset.result !== result);
+    if (!row.hidden) visible++;
+  }
+  document.getElementById("empty-results").hidden = visible > 0;
+});
+
+if (/^#[A-Za-z0-9_-]{43}$/.test(location.hash)) {
   sessionStorage.setItem("dashboardToken", location.hash.slice(1));
   history.replaceState(null, "", location.pathname);
 }

@@ -51,3 +51,14 @@ thead { font-size: 13px; color: #53657b; }
   .gaps span { float: none; display: block; }
   .panel, .selectors, .totals { padding: 16px; }
 }
+
+#actions small { display: block; font-weight: 400; }
+#actions th, #actions td { vertical-align: top; }
+#actions .reason td { background: #f5f8fc; padding: 12px 16px; }
+#actions .reason p, .metadata { color: #53657b; font-size: 14px; }
+#result-filter { width: auto; margin: 0 0 0 8px; }
+.records { padding: 0; list-style: none; margin-bottom: 0; }
+.records li { padding: 14px 0; border-top: 1px solid #e1e7ef; }
+.records p { margin-top: 6px; }
+a { color: #154f97; text-underline-offset: 3px; }
+:target { outline: 2px solid #397add; outline-offset: 3px; scroll-margin: 20px; }

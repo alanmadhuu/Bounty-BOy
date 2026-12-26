@@ -29,3 +29,5 @@ Run the following from the project root. Replace projects with the directory con
 The first available project, session and most recent run load automatically. Select a coverage status to filter the playbook list. Select it again to clear the filter.
 
 Run the delayed-response regression test with Node.js using `node --test tests/dashboard-selection.test.js`.
+
+In Actions and decisions, choose UNKNOWN to inspect unresolved checks. Select the result to jump to its explanation. Select an import position or evidence number to inspect the archived record. The result and coverage filters operate independently.

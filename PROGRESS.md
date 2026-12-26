@@ -11,3 +11,9 @@ A fresh export of the Git index on Windows with Python 3.14.5, PyYAML 6.0.5 and 
 The loopback dashboard offers project, session and saved-run selection, coverage filters and a read-only overview. The Python suite passed 198 tests. The Node selection test passed with a delayed response after a project switch. Both release visits matched their JSON coverage counts, review items and findings. Database files were byte-for-byte identical before and after viewing.
 
 The first visit showed partial coverage and two review items. The second showed full coverage and zero review items. Both had zero confirmed findings. Manual graphical and keyboard checks remain open. Module 10B covers evidence details.
+
+## Module 10B
+
+The action table filters by result and links each decision to its explanation, capture positions and attached evidence. The evidence panel shows version, test context, verification and supersession. Missing captures and undecided applicability appear as unresolved checks.
+
+All 205 Python tests and both JavaScript tests passed. The checks covered all five coverage statuses, a fully evaluated FALSE result, empty selection, failed playbooks, missing required cases, stale results, conflicting results, supersession and grouped captures. All eight decisions across the two saved visits matched their JSON references and explanations. Database contents remained unchanged. Manual graphical and keyboard checks remain open.

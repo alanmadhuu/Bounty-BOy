@@ -57,3 +57,33 @@ test("a delayed session response cannot replace the new project review", async (
   assert.equal(elements.run.value, "second-run");
   assert.equal(elements.overview.html, "second-review");
 });
+
+test("result filtering keeps each decision and its explanation together", async () => {
+  const rows = ["TRUE", "TRUE", "UNKNOWN", "UNKNOWN", "FALSE", "FALSE"].map(result => ({
+    dataset: {result}
+  }));
+  const empty = {};
+  const overview = {
+    addEventListener(type, handler) { this[type] = handler; },
+    querySelectorAll(selector) {
+      assert.equal(selector, "#actions tbody tr");
+      return rows;
+    },
+    replaceChildren() {}
+  };
+  const select = {addEventListener() {}, replaceChildren() {}};
+  const elements = {overview, "empty-results": empty, message: {}};
+  runInNewContext(readFileSync("bountyboy/dashboard_assets/dashboard.js", "utf8"), {
+    document: {getElementById: id => elements[id] || select},
+    location: {hash: ""}, AbortController, URLSearchParams,
+    sessionStorage: {getItem: () => "test"},
+    fetch: async () => ({ok: false, text: async () => "Unavailable"})
+  });
+  await tick();
+  const filter = value => overview.change({target: {id: "result-filter", value}});
+  filter("UNKNOWN");
+  assert.deepEqual(rows.map(row => row.hidden), [true, true, false, false, true, true]);
+  assert.equal(empty.hidden, true);
+  filter("");
+  assert.ok(rows.every(row => !row.hidden));
+});

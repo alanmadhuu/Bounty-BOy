@@ -12,16 +12,12 @@ from urllib.parse import parse_qs, urlsplit
 
 from .coverage import CoverageStatus
 from .history import HistoryError, list_runs, load_run
-from .privacy import preview_text
+from .dashboard_details import action_table, source_links, text
 from .reports import report_data
 from .storage import ProjectStore, validate_name
 
 
 ASSETS = Path(__file__).with_name("dashboard_assets")
-
-
-def text(value):
-    return escape(preview_text(str(value)).text)
 
 
 def options(items, *, metadata=False):
@@ -101,7 +97,7 @@ def overview(data):
         action = gap["action_id"]
         name = names.get(action)
         label = f"Action {action} · {text(name)}" if name is not None else "Capture"
-        refs = ", ".join(f"{i}/{p}" if p else f"Import {i}" for i, p in gap["sources"])
+        refs = source_links(gap["sources"])
         rule = text(gap["rule_id"]) if gap["rule_id"] else ""
         gap_rows.append(f"<li><strong>{label}</strong><span>{rule} {refs}</span>"
                         f"<p>{text(gap['reason'])}</p></li>")
@@ -117,12 +113,13 @@ def overview(data):
         <section class="panel"><div class="heading"><h2>Playbook coverage</h2>
         <p>{data['installed']} installed · {data['selected']} selected</p></div>
         <div class="statuses" aria-label="Filter playbooks">{statuses}</div>
-        <div class="table-wrap"><table><thead><tr><th>Playbook</th><th>Coverage</th>
+        <div class="table-wrap"><table id="coverage"><thead><tr><th>Playbook</th><th>Coverage</th>
         <th>Evaluated</th><th>Unknown</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
         <p id="empty-filter" hidden>No playbooks match this status.</p></section>
         <section class="panel"><div class="heading"><h2>Evidence gaps</h2><p>{len(gaps)} unresolved</p></div>
         <ul class="gaps">{''.join(gap_rows) or '<li>No unresolved checks in this review.</li>'}</ul>
-        {skipped_details}</section>"""
+        {skipped_details}</section>
+        {action_table(data)}"""
 
 
 def review(store, project, session, run_id):
