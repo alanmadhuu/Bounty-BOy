@@ -41,12 +41,16 @@ def test_capture_observations_are_separate_from_behavior():
     settings, redirect = csrf_lab.exercise()["capture"]
     assert settings["markers"] == {
         "REQUEST-SESSION": "FALSE", "REQUEST-TOKEN": "FALSE",
+        "USER-CHANGE": "UNKNOWN", "COOKIE-IDENTITY": "UNKNOWN", "UNPREDICTABLE": "UNKNOWN",
+        "SAMESITE": "UNKNOWN", "FETCH-SITE": "FALSE", "ORIGIN": "FALSE", "REFERER": "FALSE",
+        "TOKEN-FIELD": "FALSE", "TOKEN-HEADER": "FALSE",
         "RESPONSE-SESSION": "FALSE", "RESPONSE-TOKEN": "TRUE", "CSRF-002": "UNKNOWN",
     }
     assert redirect["markers"] == {**settings["markers"], "RESPONSE-TOKEN": "FALSE"}
 
 
 @pytest.mark.parametrize("name,token,flag", [
+    ("header", "TRUE", False), ("context", "FALSE", False),
     ("protected", "TRUE", False), ("unprotected", "FALSE", True), ("ignored", "TRUE", True),
 ])
 def test_form_behavior(name, token, flag):
@@ -57,3 +61,19 @@ def test_form_behavior(name, token, flag):
     for direction in ("REQUEST", "RESPONSE"):
         assert case["checks"][f"{direction}-SESSION"] == "TRUE"
         assert case["checks"][f"{direction}-TOKEN"] == token
+
+
+def test_lab_context_and_marker_parity():
+    protected, unprotected, ignored, header, context = csrf_lab.exercise()["cases"]
+    assert {case["same_site"] for case in (protected, unprotected, header)} == {"Strict", "Lax", "None"}
+    assert header["checks"]["TOKEN-HEADER"] == "TRUE"
+    assert protected["checks"]["TOKEN-FIELD"] == "TRUE"
+    for left, right in ((protected, ignored), (context, unprotected)):
+        assert left["flagged"] is False and right["flagged"] is True
+        assert left["checks"] == {**right["checks"], "CSRF-002": "TRUE"}
+    for case in (protected, unprotected, ignored, header, context):
+        assert case["regression"]["normal_saved"] and not case["regression"]["anonymous_saved"]
+        assert case["regression"]["missing_saved"] == case["regression"]["incorrect_saved"] == case["flagged"]
+        assert case["checks"]["UNPREDICTABLE"] == "FALSE"
+        for key in ("ORIGIN", "REFERER", "FETCH-SITE", "COOKIE-IDENTITY", "USER-CHANGE"):
+            assert case["checks"][key] == "TRUE"

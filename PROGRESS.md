@@ -75,3 +75,7 @@ The csrf-lab command grouped fixture items 1 and 3 under Settings and item 2 und
 ## Lab cookie and token observations
 
 253 Python tests passed in 43.97 seconds. The fixed GET capture showed a Settings response token and unknown enforcement. The protected toy form passed. The unprotected and ignored-token forms both accepted unauthorized state changes. CLI output omitted fixture values.
+
+## CSRF lab v2
+
+All 256 Python tests passed in 38.94 seconds. Only the unprotected and ignored-token toy forms allowed unexpected changes. The fixed Burp GETs remain inconclusive.

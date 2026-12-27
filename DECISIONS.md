@@ -43,3 +43,7 @@ Pin the teaching exercise to the original loopback XML after normalizing line en
 ## Lab cookie and token observations
 
 Keep the lab marker rules in playbooks/csrf/lab.yaml. Interpret only the pinned demo conventions. Compare normal form observations with an independent in-memory state check. Keep the project importer and archived CSRF v2 contract separate from teaching data.
+
+## CSRF lab v2
+
+Use the toy state transition to assess the lab control. Record visible markers independently. Dummy tokens are predictable and the model supplies session cookies explicitly for all three SameSite labels.

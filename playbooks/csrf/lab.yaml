@@ -1,5 +1,5 @@
 id: csrf-lab
-version: 1
+version: 2
 facts:
   evidence.controls: string_list
   csrf.test_passed: boolean
@@ -19,3 +19,30 @@ rules:
   - id: CSRF-002
     condition: {fact: csrf.test_passed, operator: equals, value: true}
     review_message: Did the toy form preserve state on rejected submissions and accept its valid form?
+  - id: USER-CHANGE
+    condition: {fact: evidence.controls, operator: contains, value: lab.user-change}
+    review_message: Did a normal save change the demo user's state?
+  - id: COOKIE-IDENTITY
+    condition: {fact: evidence.controls, operator: contains, value: lab.cookie-identity}
+    review_message: Does the toy form rely on the session cookie for identity?
+  - id: UNPREDICTABLE
+    condition: {fact: evidence.controls, operator: contains, value: lab.unpredictable}
+    review_message: Is an unpredictable request value established?
+  - id: TOKEN-FIELD
+    condition: {fact: evidence.controls, operator: contains, value: lab.token-field}
+    review_message: Did the toy form submit a hidden token field?
+  - id: TOKEN-HEADER
+    condition: {fact: evidence.controls, operator: contains, value: lab.token-header}
+    review_message: Did the toy form submit a token header?
+  - id: SAMESITE
+    condition: {fact: evidence.controls, operator: contains, value: lab.samesite}
+    review_message: Did the fixture specify a SameSite attribute?
+  - id: FETCH-SITE
+    condition: {fact: evidence.controls, operator: contains, value: lab.fetch-site}
+    review_message: Did the fixture supply Sec-Fetch-Site?
+  - id: ORIGIN
+    condition: {fact: evidence.controls, operator: contains, value: lab.origin}
+    review_message: Did the fixture supply Origin?
+  - id: REFERER
+    condition: {fact: evidence.controls, operator: contains, value: lab.referer}
+    review_message: Did the fixture supply Referer?

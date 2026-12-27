@@ -139,3 +139,7 @@ Run python -m bountyboy csrf-lab from the checkout for a walkthrough of tests/bu
 ## Lab cookie and token observations
 
 Run python -m bountyboy csrf-lab --json. The capture array contains observations from the fixed loopback XML. The cases array contains simulated POST actions. Request and response labels refer to the normal form exchange. A flag means the simulated theme changed with a missing or incorrect token. The protected and ignored-token examples have identical visible markers.
+
+## CSRF lab v2
+
+Run python -m bountyboy csrf-lab for the five-case matrix. The JSON cases include the normal, anonymous, missing-token and incorrect-token save results. PASS describes the tested toy behavior only. SameSite labels are illustrative and dummy tokens have fixed values.
