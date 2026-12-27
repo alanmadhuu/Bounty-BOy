@@ -39,3 +39,7 @@ Use the archived evidence origin and output verification state for each matrix c
 ## Bundled CSRF lab
 
 Pin the teaching exercise to the original loopback XML after normalizing line endings. Keep its toy regression in memory and independent of project evidence. Use the existing CSRF v2 evaluator for both demonstrations.
+
+## Lab cookie and token observations
+
+Keep the lab marker rules in playbooks/csrf/lab.yaml. Interpret only the pinned demo conventions. Compare normal form observations with an independent in-memory state check. Keep the project importer and archived CSRF v2 contract separate from teaching data.

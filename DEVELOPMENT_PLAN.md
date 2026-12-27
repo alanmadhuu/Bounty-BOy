@@ -4,7 +4,7 @@
 
 Run python -m bountyboy csrf-lab or add --json. The command checks the bundled XML digest before reading it. It groups repeated Settings GETs, preserves the three item positions and runs the existing CSRF v2 rules with the available evidence. Both rules remain UNKNOWN for both routes. The request and response metadata establish neither documentation nor a local regression outcome.
 
-The independent in-memory theme exercise evaluates the same test rule with approval disabled and enabled. Expect FALSE and TRUE respectively. Keep simulated results separate from the capture and project history. Test with python -m pytest tests/test_csrf_lab.py -q.
+The lab importer reads the pinned demo's session cookie and form token conventions separately for each request and response. The Settings response contains the known demo token. Both GET routes have unknown enforcement. The separate playbooks/csrf/lab.yaml exercise records four marker checks and a local behavior check. Its three in-memory form cases cover protected, unprotected and ignored-token behavior. The latter two allow unexpected state changes. Run python -m pytest tests/test_csrf_lab.py -q to verify the cases, fixture integrity, privacy and offline behavior.
 
 ## Current priority after the dashboard release
 

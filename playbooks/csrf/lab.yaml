@@ -1,0 +1,21 @@
+id: csrf-lab
+version: 1
+facts:
+  evidence.controls: string_list
+  csrf.test_passed: boolean
+rules:
+  - id: REQUEST-SESSION
+    condition: {fact: evidence.controls, operator: contains, value: lab.request.session}
+    review_message: Did the demo form send its session cookie?
+  - id: RESPONSE-SESSION
+    condition: {fact: evidence.controls, operator: contains, value: lab.response.session}
+    review_message: Did the demo issue its session cookie?
+  - id: REQUEST-TOKEN
+    condition: {fact: evidence.controls, operator: contains, value: lab.request.token}
+    review_message: Did the demo form return its token?
+  - id: RESPONSE-TOKEN
+    condition: {fact: evidence.controls, operator: contains, value: lab.response.token}
+    review_message: Did the demo issue a form token?
+  - id: CSRF-002
+    condition: {fact: csrf.test_passed, operator: equals, value: true}
+    review_message: Did the toy form preserve state on rejected submissions and accept its valid form?

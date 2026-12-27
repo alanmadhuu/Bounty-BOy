@@ -71,3 +71,7 @@ Reviewed the import and CSRF rules against Modules 11, 14 and 15. Added source a
 ## Bundled CSRF lab
 
 The csrf-lab command grouped fixture items 1 and 3 under Settings and item 2 under Redirect. Both routes returned UNKNOWN for both checks. The separate synthetic form returned FALSE and TRUE with approval disabled and enabled. All 249 Python tests passed in 44.45 seconds.
+
+## Lab cookie and token observations
+
+253 Python tests passed in 43.97 seconds. The fixed GET capture showed a Settings response token and unknown enforcement. The protected toy form passed. The unprotected and ignored-token forms both accepted unauthorized state changes. CLI output omitted fixture values.

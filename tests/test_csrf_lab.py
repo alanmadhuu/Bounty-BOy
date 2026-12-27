@@ -23,6 +23,10 @@ def test_bundled_lab(monkeypatch, capsys, tmp_path):
     assert "Separate simulation" in output
     assert "demo-token" not in raw + output and "demo=1" not in raw + output
     assert not root.exists()
+    for value in ("demo-session-value", "demo-form-value"):
+        assert value not in raw + output
+    assert output.count("FLAG POST") == 2
+    assert "PASS POST /lab/protected/theme" in output
 
 
 def test_changed_fixture_rejected(tmp_path, monkeypatch):
@@ -31,3 +35,25 @@ def test_changed_fixture_rejected(tmp_path, monkeypatch):
     monkeypatch.setattr(csrf_lab, "FIXTURE", other)
     with pytest.raises(ValueError, match="original bundled"):
         csrf_lab.exercise()
+
+
+def test_capture_observations_are_separate_from_behavior():
+    settings, redirect = csrf_lab.exercise()["capture"]
+    assert settings["markers"] == {
+        "REQUEST-SESSION": "FALSE", "REQUEST-TOKEN": "FALSE",
+        "RESPONSE-SESSION": "FALSE", "RESPONSE-TOKEN": "TRUE", "CSRF-002": "UNKNOWN",
+    }
+    assert redirect["markers"] == {**settings["markers"], "RESPONSE-TOKEN": "FALSE"}
+
+
+@pytest.mark.parametrize("name,token,flag", [
+    ("protected", "TRUE", False), ("unprotected", "FALSE", True), ("ignored", "TRUE", True),
+])
+def test_form_behavior(name, token, flag):
+    cases = csrf_lab.exercise()["cases"]
+    case, = [row for row in cases if row["path"] == f"/lab/{name}/theme"]
+    assert case["flagged"] is flag
+    assert case["checks"]["CSRF-002"] == ("FALSE" if flag else "TRUE")
+    for direction in ("REQUEST", "RESPONSE"):
+        assert case["checks"][f"{direction}-SESSION"] == "TRUE"
+        assert case["checks"][f"{direction}-TOKEN"] == token
