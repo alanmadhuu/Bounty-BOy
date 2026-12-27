@@ -11,7 +11,7 @@ Reduce the time spent reading saved evidence. Keep the dashboard available and p
 | 2 Knowledge and 3 Playbooks | Project facts, versioned YAML and one CSRF definition | Modules 12 and 13 cover reusable citations, review ownership and publication. |
 | 4 Investigation | Three-state decisions, coverage, archive and new 14A matrix | Rows represent recorded actions. No automatic vulnerability identification. |
 | 5 Execution and 8 Burp CLI | Manual XML import and local regression evidence | Live adapters, active tests and automated reconnaissance are outside this offline plan. |
-| 6 Reporting and 7 Coordination | Saved reviews, comparison, replay and Markdown/JSON exports | Manual checkpoints and offline coordination remain in 15-17. |
+| 6 Reporting and 7 Coordination | Saved reviews, comparison, replay and Markdown/JSON exports | Modules 15-17 added checkpoints, reviewer verdicts and a persistent queue. |
 | 9 AI and 10 Validation | No runtime AI dependency. Two-visit synthetic exercise exists. | Keep AI deferred. Measure review effort under 18. |
 
 ### 14A. Saved review matrix (implemented ahead of 11)
@@ -35,6 +35,8 @@ You choose the pages and actions to visit. BountyBoy never clicks links, crawls,
 | Knowledge (module 3) | What did we observe? | Session facts, sources and collection gaps |
 | Reasoning (modules 4–6) | What does the evidence support? | Rule decisions with explanations |
 | Coverage (module 7) | What could we evaluate? | Playbook totals and unresolved questions by action |
+
+The current Burp importer records method, origin, route label, source position and optional response status. Header and cookie observations remain unknown. The CSRF matrix uses separate documentation and local test evidence. Each referenced evidence record now carries its archived origin in the matrix.
 
 An observed marker is a fact. A rule may flag it for review. Only a reviewer can confirm a finding after validating the weakness and its impact. For example, recorded cookie attributes can be inspected directly, while a single response cannot establish that authorization works across users or that a business workflow is secure.
 

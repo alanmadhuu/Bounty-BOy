@@ -31,3 +31,7 @@ Validate local Markdown and YAML citation paths and heading anchors at registrat
 New saved confirmations require a FALSE decision linked to a verified failing local suite result. The CLI requires reviewer and impact. The dashboard requires explicit confirmation and rationale. A checkpoint verdict also requires the matching evidence ID and impact. The saved archive preserves prior decisions for replay.
 
 Bind the queue to the reviewer label and a digest of the local Windows username or effective Unix UID. Preserve the binding on restore. This identifies a local account. People sharing an account can use the same reviewer label. General gaps get stable run-local identifiers. Passed checks are optional.
+
+## Archived evidence in the matrix
+
+Use the archived evidence origin and output verification state for each matrix cell. Label local_demo and synthetic records as simulated even if the output digest matched. Preserve missing provenance as unknown.

@@ -198,6 +198,9 @@ def test_task_verdicts(project, verdict):
                      verdict=verdict, evidence=[evidence], impact="Local test impact")
     saved = load_run(project, "demo", run_id)
     assert saved.tasks[0]["events"][0]["verdict"] == verdict
+    from bountyboy.matrix import evidence_matrix
+    checks = evidence_matrix(saved)["playbooks"][0]["rows"][0]["checks"]
+    assert checks["CSRF-002"]["evidence"][0]["label"] == "verified local output"
     assert saved.report == run.report
     replay_run(project, "demo", run_id)
 

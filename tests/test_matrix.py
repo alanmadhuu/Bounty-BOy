@@ -18,5 +18,6 @@ def test_open_checks_keep_false_and_undecided_separate_from_errors():
     first, second = matrix["playbooks"]
     assert first["rows"][0]["checks"]["B"]["result"] == "FALSE"
     assert first["rows"][1]["checks"]["A"]["result"] == "UNKNOWN"
+    assert first["rows"][0]["checks"]["B"]["evidence"][0]["label"] == "unknown origin"
     assert not second["rows"]
     assert "Error: Invalid" in list(display_matrix(matrix))

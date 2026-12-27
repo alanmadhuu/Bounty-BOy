@@ -1,11 +1,33 @@
 """Read-only projection of archived decisions. No re-evaluation or live inventory."""
 
 
+def _provenance(run):
+    index = {}
+    for record in getattr(run, "snapshot", {}).get("observations", []):
+        for item in record.get("evidence", []):
+            origin = item.get("evidence_origin")
+            if origin in ("synthetic", "local_demo"):
+                label = "simulated"
+            elif origin == "local_suite":
+                label = "verified local output" if item.get("output_verified") is True else "unverified local output"
+            elif origin == "attestation":
+                label = "manual attestation"
+            else:
+                label = "unknown origin"
+            index[item["id"]] = {
+                "id": item["id"], "origin": origin, "label": label,
+                "source": [record["import_id"], record["position"]],
+                "kind": item.get("kind"), "recorded_at": item.get("recorded_at"),
+            }
+    return index
+
+
 def evidence_matrix(run, *, open_only=False):
     report = run.report
     mapping = report["reconciliation"]
     publications = {p["definition"]["id"]: p["publication"]
                     for p in getattr(run, "policies", ()) if "publication" in p}
+    evidence = _provenance(run)
     books = []
     for book in report["playbooks"]:
         cells = {}
@@ -30,6 +52,11 @@ def evidence_matrix(run, *, open_only=False):
                 checks = {k: v for k, v in checks.items() if v["result"] != "TRUE"}
                 if not checks:
                     continue
+            for check in checks.values():
+                check["evidence"] = [
+                    evidence.get(eid, {"id": eid, "origin": None, "label": "unknown origin"})
+                    for eid in check["evidence_ids"]
+                ]
             rows.append({**action, "checks": checks})
         if book["playbook_id"] in publications:
             publication = publications[book["playbook_id"]]
@@ -54,6 +81,9 @@ def display_matrix(matrix):
         yield f"Import: {gap['reason']}"
     for book in matrix["playbooks"]:
         yield f"{book['playbook_id']} v{book['version']} | {book['status']}"
+        if book["playbook_id"] == "csrf":
+            yield "CSRF-001: documentation | CSRF-002: local test result"
+            yield "Burp import: header and cookie observations unavailable."
         if "publication" in book:
             knowledge = book["publication"]["knowledge"]
             yield f"Knowledge {knowledge['id']} v{knowledge['version']}"
@@ -74,6 +104,9 @@ def display_matrix(matrix):
             yield " | ".join([label, *(row["checks"].get(r, {}).get("result", "-") for r in rules)])
         for row in book["rows"]:
             for rule, cell in row["checks"].items():
+                for item in cell["evidence"]:
+                    source = "/".join(map(str, item.get("source", []))) or "unknown"
+                    yield f"  {row['action_id']} {rule} evidence {item['id']} [{source}] {item['label']}"
                 if cell["result"] != "TRUE":
                     if "required_evidence" in cell:
                         yield f"  {row['action_id']} {rule} needs {cell['required_evidence']}"

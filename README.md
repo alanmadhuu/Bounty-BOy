@@ -52,6 +52,8 @@ Use the project and session that own the run. Replace alpha, first and RUN_ID wi
 
 Each table groups archived checks by manual action and playbook. TRUE means the recorded condition held. FALSE means it did not. UNKNOWN means the evidence was insufficient. A dash means no cell is displayed for that rule. The open filter hides TRUE checks and empty rows while retaining skips, errors and general gaps. It filters rule outcomes independently of reviewer notes and finding dispositions. JSON includes source pairs and evidence IDs.
 
+The full matrix labels each evidence reference as a manual attestation, simulated result, verified or unverified local output, or unknown origin. JSON includes the archived source pair and recording time when available. Verification refers to the saved output digest. The CSRF import has no header or cookie observations. Use the full matrix to inspect passing checks because --open hides them.
+
 In the first local example, Settings has two TRUE checks. Redirect has two UNKNOWN checks because documentation and a local test result are missing. Neither is a confirmed finding. A new review is required to reflect new evidence.
 
 ## Reuse CSRF guidance across projects

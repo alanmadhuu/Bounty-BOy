@@ -86,6 +86,11 @@ def test_full_workflow(terminal, monkeypatch):
     assert "1 Settings | TRUE | TRUE" in table and "2 Redirect | UNKNOWN | UNKNOWN" in table
     assert "Skipped: Billing" in table and "demo-token" not in table
     rows = json.loads(call(*matrix, "--json"))["playbooks"][0]["rows"]
+    assert "CSRF-001 evidence 1 [1/1] manual attestation" in table
+    assert "CSRF-002 evidence 2 [1/1] simulated" in table
+    assert "header and cookie observations unavailable" in table
+    evidence, = rows[0]["checks"]["CSRF-002"]["evidence"]
+    assert evidence["origin"] == "local_demo" and evidence["label"] == "simulated"
     assert rows[0]["checks"]["CSRF-001"]["evidence_ids"] == [1]
     assert rows[0]["checks"]["CSRF-001"]["sources"] == [[1, 1], [1, 3]]
     assert json.loads(call(*matrix, "--open", "--json"))["playbooks"][0]["rows"] == rows[1:]

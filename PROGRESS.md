@@ -63,3 +63,7 @@ Implemented the library, publication, evidence requirements in the matrix, manua
 ## Clean release verification | 26 December 2026
 
 A fresh Windows virtual environment and a clean copy of tracked sources passed 247 Python tests and six JavaScript tests. The separate-process exercise covered two projects, two Alpha visits, publication changes, a rejected wrong-build result, duplicate submissions, cancellation, replay and both exports. The second visit returned TRUE for both Settings checks. The first visit repeated byte for byte. The release test took 19.27 seconds. See RELEASE_NOTES.md for browser results and manual checks still due.
+
+## Archived evidence in the matrix
+
+Reviewed the import and CSRF rules against Modules 11, 14 and 15. Added source and origin labels to text and JSON matrices. The local Settings example distinguishes a manual attestation from a simulated pass. All 247 Python tests passed in 58.82 seconds. Header and cookie observations remain unavailable.
