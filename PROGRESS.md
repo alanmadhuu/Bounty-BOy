@@ -79,3 +79,7 @@ The csrf-lab command grouped fixture items 1 and 3 under Settings and item 2 und
 ## CSRF lab v2
 
 All 256 Python tests passed in 38.94 seconds. Only the unprotected and ignored-token toy forms allowed unexpected changes. The fixed Burp GETs remain inconclusive.
+
+## Loopback theme exercise
+
+Chromium via Burp Community recorded 11 local exchanges. The exported lab diagnostics reproduced all 70 checks across five routes. Changing one protected receipt in a temporary copy changed only its CSRF-002 result. The unprotected and ignored models failed their internal checks. 258 Python tests passed. Browser submissions were same-origin. XML and JSON remain outside Git.

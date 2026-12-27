@@ -143,3 +143,7 @@ Run python -m bountyboy csrf-lab --json. The capture array contains observations
 ## CSRF lab v2
 
 Run python -m bountyboy csrf-lab for the five-case matrix. The JSON cases include the normal, anonymous, missing-token and incorrect-token save results. PASS describes the tested toy behavior only. SameSite labels are illustrative and dummy tokens have fixed values.
+
+## Loopback theme exercise
+
+Run python -m bountyboy.theme_lab and open http://127.0.0.1:39182/ in an isolated local browser. Choose Run theme checks once. Stop with Ctrl+C. Run python -m bountyboy.theme_lab --xml FILE on a base64 Burp export containing exactly one GET and POST per lab route. The lab reader evaluates server-provided diagnostics. The normal POST uses JSON for the field example. The toy server enforces same-origin requests across every route.

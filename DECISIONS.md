@@ -47,3 +47,7 @@ Keep the lab marker rules in playbooks/csrf/lab.yaml. Interpret only the pinned 
 ## CSRF lab v2
 
 Use the toy state transition to assess the lab control. Record visible markers independently. Dummy tokens are predictable and the model supplies session cookies explicitly for all three SameSite labels.
+
+## Loopback theme exercise
+
+Keep two deliberately failing control models inside a loopback-only lab. The browser makes normal requests. The server computes anonymous, missing-token and incorrect-token outcomes in memory. Only lab responses supply those outcomes to the playbook. Treat the XML as unauthenticated test data.

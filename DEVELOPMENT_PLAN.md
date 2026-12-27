@@ -411,3 +411,7 @@ Consider provider-independent drafting of documentation and summaries only after
 ## Development cycle and decisions still open
 
 For each module, record the objective, inputs, outputs, implementation steps, test cases and acceptance checklist. Review the change and record the tested revision before advancing. Keep the existing schema and validation behavior until a migration is justified. Record decisions on identity rules, library format, approval ownership, compatibility and any optional AI provider before implementing the affected feature.
+
+## Loopback theme exercise
+
+The five theme paths now have a loopback browser exercise. Compare each of the 14 checks per route against the original simulation. Change one diagnostic in a temporary export and check that the corresponding decision changes. Actual cross-site browser enforcement remains outside this exercise.
