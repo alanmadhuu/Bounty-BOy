@@ -83,3 +83,7 @@ All 256 Python tests passed in 38.94 seconds. Only the unprotected and ignored-t
 ## Loopback theme exercise
 
 Chromium via Burp Community recorded 11 local exchanges. The exported lab diagnostics reproduced all 70 checks across five routes. Changing one protected receipt in a temporary copy changed only its CSRF-002 result. The unprotected and ignored models failed their internal checks. 258 Python tests passed. Browser submissions were same-origin. XML and JSON remain outside Git.
+
+## Capture-only browser run
+
+Burp items 12 through 22 contained the landing page and five GET/POST pairs. Each POST returned only the dark theme. All five CSRF-002 results were UNKNOWN. The local capture test requires the gitignored XML export.

@@ -97,68 +97,71 @@ class Handler(BaseHTTPRequestHandler):
         referer = self.headers.get("Referer")
         context = fetch == "same-origin" and referer == ORIGIN + "/"
         theme = transition(policy, session, supplied, context)
-        # Independent toy states. No foreign request is transmitted.
-        self.reply({"fixture": "bb-theme-v1", "path": self.path, "theme": theme,
-                    "anonymous": transition(policy, False, supplied, context),
-                    "missing": transition(policy, session, None, False),
-                    "incorrect": transition(policy, session, "incorrect", False),
-                    "session": session, "field": bool(field), "header": bool(header),
-                    "origin": bool(self.headers.get("Origin")), "referer": bool(referer),
-                    "fetch": fetch, "same_site": mode})
+        self.reply({"theme": theme})
+
+
+def _message(item, key):
+    element = item.find(key)
+    if element is None or element.get("base64") != "true" or not element.text:
+        raise ValueError("Expected base64 lab messages")
+    head, separator, body = b64decode(element.text, validate=True).partition(b"\r\n\r\n")
+    if not separator:
+        raise ValueError("Missing lab message boundary")
+    return head.split(b"\r\n"), body
 
 
 def matrix(path):
-    """Consume only complete, lab-owned diagnostic receipts in a Burp export."""
+    """Read normal exchanges from this fixed loopback exercise only."""
     with Path(path).open("rb") as stream:
         raw = stream.read(2000001)
     if len(raw) > 2000000 or b"<!ENTITY" in raw.upper():
         raise ValueError("Expected a small lab export")
     book = load_playbook(ROOT / "playbooks/csrf/lab.yaml")
-    forms, receipts = {}, {}
+    pairs = {route: {} for route in CASES}
     for item in ElementTree.fromstring(raw).findall("item"):
         route = item.findtext("path")
-        if route not in CASES or item.findtext("url") != ORIGIN + route:
+        if route not in pairs or item.findtext("url") != ORIGIN + route:
             continue
-        response = item.find("response")
-        if response is None or response.get("base64") != "true":
-            raise ValueError("Expected base64 lab responses")
-        head, _, payload = b64decode(response.text).partition(b"\r\n\r\n")
-        data = json.loads(payload)
-        if not isinstance(data, dict):
-            raise ValueError("Expected a lab object")
-        if item.findtext("method") == "GET":
-            if route in forms or b"Set-Cookie: bb_theme=example" not in head:
-                raise ValueError("Expected one lab form and cookie per route")
-            forms[route] = data
-        elif item.findtext("method") == "POST":
-            if route in receipts or data.get("fixture") != "bb-theme-v1" or data.get("path") != route:
-                raise ValueError("Expected one lab receipt per route")
-            states = ("theme", "anonymous", "missing", "incorrect")
-            flags = ("session", "field", "header", "origin", "referer")
-            if any(data.get(k) not in ("light", "dark") for k in states):
-                raise ValueError("Incomplete theme observations")
-            if any(type(data.get(k)) is not bool for k in flags):
-                raise ValueError("Incomplete lab flags")
-            receipts[route] = data
-    if forms.keys() != CASES.keys() or receipts.keys() != CASES.keys():
-        raise ValueError("Expected five lab forms and five receipts")
+        method = item.findtext("method")
+        if method not in ("GET", "POST") or method in pairs[route]:
+            raise ValueError("Expected exactly one GET and POST per lab route")
+        if item.findtext("status") != "200":
+            raise ValueError("Incomplete normal lab exchange")
+        pairs[route][method] = item
     rows = {}
-    for route, result in receipts.items():
-        labels = ["lab.response.session"]
-        if forms[route]["token"]:
-            labels.append("lab.response.token")
-        if result["session"]:
+    for route, pair in pairs.items():
+        if len(pair) != 2:
+            raise ValueError("Expected five complete lab exchanges")
+        form_headers, form_body = _message(pair["GET"], "response")
+        headers, submission = _message(pair["POST"], "request")
+        _, result = _message(pair["POST"], "response")
+        form, body, saved = map(json.loads, (form_body, submission, result))
+        if not all(isinstance(obj, dict) for obj in (form, body, saved)):
+            raise ValueError("Invalid theme exchange")
+        if set(saved) != {"theme"} or saved["theme"] not in ("light", "dark"):
+            raise ValueError("Expected a diagnostics-free theme response")
+        if body.get("theme") != "dark" or form.get("location") not in ("field", "header", "absent"):
+            raise ValueError("Unexpected lab form")
+        cookie = next((h for h in form_headers if h.startswith(b"Set-Cookie: bb_theme=")), b"")
+        field = bool(body.get("lab_token"))
+        header = b"X-CSRF-Token: sample" in headers
+        labels = []
+        if cookie:
+            labels.append("lab.response.session")
+        if b"Cookie: bb_theme=example" in headers:
             labels.append("lab.request.session")
-        if result["header"] or result["field"]:
+        if form.get("token"):
+            labels.append("lab.response.token")
+        if field or header:
             labels.append("lab.request.token")
-        saved = result["theme"] == "dark"
-        checks = _observations(book, labels, {
-            "USER-CHANGE": saved, "COOKIE-IDENTITY": saved and result["anonymous"] == "light",
-            "UNPREDICTABLE": False, "TOKEN-FIELD": result["field"], "TOKEN-HEADER": result["header"],
-            "SAMESITE": result["same_site"], "FETCH-SITE": result["fetch"],
-            "ORIGIN": result["origin"], "REFERER": result["referer"],
-        }, result["missing"] == result["incorrect"] == "light" if saved else None)
-        rows[route] = checks
+        rows[route] = _observations(book, labels, {
+            "USER-CHANGE": None, "COOKIE-IDENTITY": None, "UNPREDICTABLE": None,
+            "TOKEN-FIELD": field, "TOKEN-HEADER": header,
+            "SAMESITE": b"; SameSite=" in cookie if cookie else None,
+            "FETCH-SITE": any(h.startswith(b"Sec-Fetch-Site:") for h in headers),
+            "ORIGIN": any(h.startswith(b"Origin:") for h in headers),
+            "REFERER": any(h.startswith(b"Referer:") for h in headers),
+        })
     return rows
 
 

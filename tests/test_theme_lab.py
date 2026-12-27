@@ -1,10 +1,8 @@
-from base64 import b64encode
-import json
-from xml.etree import ElementTree as ET
+from pathlib import Path
 
 import pytest
 
-from bountyboy.theme_lab import CASES, ORIGIN, matrix, transition
+from bountyboy.theme_lab import CASES, matrix, transition
 
 
 def test_control_cases():
@@ -15,24 +13,12 @@ def test_control_cases():
         assert transition("token", True, token, True) == ("dark" if token == "sample" else "light")
 
 
-def test_matrix_uses_receipts(tmp_path):
-    xml = ET.Element("items")
-    path = tmp_path / "exercise.xml"
-    for route in CASES:
-        for method in ("GET", "POST"):
-            item = ET.SubElement(xml, "item")
-            for key, value in (("method", method), ("path", route), ("url", ORIGIN + route)):
-                ET.SubElement(item, key).text = value
-            data = {"token": None}
-            if method == "POST":
-                data = dict(fixture="bb-theme-v1", path=route, theme="dark", anonymous="light",
-                            missing="light", incorrect="light", session=True, field=False, header=False,
-                            origin=True, referer=True, fetch="same-origin", same_site="Lax")
-            raw = b"HTTP/1.0 200 OK\r\nSet-Cookie: bb_theme=example\r\n\r\n" + json.dumps(data).encode()
-            ET.SubElement(item, "response", base64="true").text = b64encode(raw).decode()
-    path.write_bytes(ET.tostring(xml))
-    assert all(row["CSRF-002"] == "TRUE" for row in matrix(path).values())
-    xml.remove(xml[-1])
-    path.write_bytes(ET.tostring(xml))
-    with pytest.raises(ValueError, match="five"):
-        matrix(path)
+def test_actual_capture():
+    path = Path(__file__).resolve().parents[1] / "release-check-20261226/dashboard/theme-capture-only-39182.xml"
+    if not path.is_file():
+        pytest.skip("Local Burp capture unavailable")
+    rows = matrix(path)
+    assert rows.keys() == CASES.keys()
+    assert all(row["CSRF-002"] == "UNKNOWN" for row in rows.values())
+    assert rows["/lab/protected/theme"] == rows["/lab/ignored/theme"]
+    assert rows["/lab/context/theme"] == rows["/lab/unprotected/theme"]

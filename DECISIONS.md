@@ -51,3 +51,7 @@ Use the toy state transition to assess the lab control. Record visible markers i
 ## Loopback theme exercise
 
 Keep two deliberately failing control models inside a loopback-only lab. The browser makes normal requests. The server computes anonymous, missing-token and incorrect-token outcomes in memory. Only lab responses supply those outcomes to the playbook. Treat the XML as unauthenticated test data.
+
+## Capture-only browser run
+
+Removed the server regression diagnostics from the browser lab. Only the captured normal exchange supplies marker evidence. A normal save leaves enforcement unknown.

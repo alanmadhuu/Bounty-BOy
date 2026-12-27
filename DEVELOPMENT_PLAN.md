@@ -414,4 +414,4 @@ For each module, record the objective, inputs, outputs, implementation steps, te
 
 ## Loopback theme exercise
 
-The five theme paths now have a loopback browser exercise. Compare each of the 14 checks per route against the original simulation. Change one diagnostic in a temporary export and check that the corresponding decision changes. Actual cross-site browser enforcement remains outside this exercise.
+Run python -m bountyboy.theme_lab and open http://127.0.0.1:39182/ in an isolated local browser. Choose Run theme checks once. Stop with Ctrl+C. Use python -m bountyboy.theme_lab --xml FILE with a base64 Burp export containing one GET and POST per route. The capture reader rejects diagnostic responses. It reports visible observations and leaves enforcement, cookie dependency, persistent change and unpredictability unknown for ordinary saves.
