@@ -35,3 +35,7 @@ Bind the queue to the reviewer label and a digest of the local Windows username 
 ## Archived evidence in the matrix
 
 Use the archived evidence origin and output verification state for each matrix cell. Label local_demo and synthetic records as simulated even if the output digest matched. Preserve missing provenance as unknown.
+
+## Bundled CSRF lab
+
+Pin the teaching exercise to the original loopback XML after normalizing line endings. Keep its toy regression in memory and independent of project evidence. Use the existing CSRF v2 evaluator for both demonstrations.

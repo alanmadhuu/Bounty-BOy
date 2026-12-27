@@ -1,0 +1,33 @@
+import json
+import socket
+
+import pytest
+
+from bountyboy import cli, csrf_lab
+
+
+def test_bundled_lab(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(socket, "socket", lambda *a, **kw: pytest.fail("Unexpected network access"))
+    root = tmp_path / "projects"
+    args = ["--root", str(root), "csrf-lab"]
+    assert cli.main(args + ["--json"]) == 0
+    raw = capsys.readouterr().out
+    data = json.loads(raw)
+    assert [(r["path"], r["status"], r["positions"]) for r in data["capture"]] == [
+        ("/settings", 200, [1, 3]), ("/redirect", 302, [2])]
+    assert all(r["checks"] == {"CSRF-001": "UNKNOWN", "CSRF-002": "UNKNOWN"} for r in data["capture"])
+    assert data["simulation"]["checks"] == {"CSRF-001": "UNKNOWN", "CSRF-002": "FALSE"}
+    assert data["simulation"]["protected"]["CSRF-002"] == "TRUE"
+    assert cli.main(args) == 0
+    output = capsys.readouterr().out
+    assert "Separate simulation" in output
+    assert "demo-token" not in raw + output and "demo=1" not in raw + output
+    assert not root.exists()
+
+
+def test_changed_fixture_rejected(tmp_path, monkeypatch):
+    other = tmp_path / "changed.xml"
+    other.write_bytes(b"<items/>")
+    monkeypatch.setattr(csrf_lab, "FIXTURE", other)
+    with pytest.raises(ValueError, match="original bundled"):
+        csrf_lab.exercise()

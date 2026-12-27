@@ -131,3 +131,7 @@ Use Reviewer decisions to add a note to the selected run. To confirm a finding, 
 Select a saved run and open History, comparison and reports. Replay checks the archived inputs and decisions offline. Compare with another run in the same session to see rule and decision changes. Different sessions appear side by side with their own action labels and references.
 
 Enter a report name, select a format and preview the reports. Export writes into the selected project's reports directory. Existing filenames require explicit replacement approval. Preview again if the review or target files change.
+
+## Bundled CSRF lab
+
+Run python -m bountyboy csrf-lab from the checkout for a walkthrough of tests/burp-demo.xml. Add --json for structured results. The two captured routes lack a form submission. The separate Save theme simulation demonstrates a failing and a passing control.

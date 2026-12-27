@@ -41,6 +41,9 @@ def parser():
     root.add_argument("--root", default="projects", help="Project directory (default: projects)")
     commands = root.add_subparsers(dest="command", required=True)
 
+    lab = commands.add_parser("csrf-lab", help="Explain the bundled loopback CSRF exercise")
+    lab.add_argument("--json", action="store_true")
+
     def command(name, help_text, *, session=True):
         sub = commands.add_parser(name, help=help_text)
         sub.add_argument("project")
@@ -219,6 +222,14 @@ def _review(store, args):
 def execute(args):
     store = ProjectStore(args.root)
     cmd = args.command
+    if cmd == "csrf-lab":
+        from .csrf_lab import describe, exercise
+        data = exercise()
+        if args.json:
+            _print(data)
+        else:
+            print("\n".join(describe(data)))
+        return
     if cmd == "register":
         return _print(library.register(args.library, args.draft))
     if cmd == "publish":

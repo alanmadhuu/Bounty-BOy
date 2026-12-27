@@ -67,3 +67,7 @@ A fresh Windows virtual environment and a clean copy of tracked sources passed 2
 ## Archived evidence in the matrix
 
 Reviewed the import and CSRF rules against Modules 11, 14 and 15. Added source and origin labels to text and JSON matrices. The local Settings example distinguishes a manual attestation from a simulated pass. All 247 Python tests passed in 58.82 seconds. Header and cookie observations remain unavailable.
+
+## Bundled CSRF lab
+
+The csrf-lab command grouped fixture items 1 and 3 under Settings and item 2 under Redirect. Both routes returned UNKNOWN for both checks. The separate synthetic form returned FALSE and TRUE with approval disabled and enabled. All 249 Python tests passed in 44.45 seconds.

@@ -1,5 +1,11 @@
 # BountyBoy development plan
 
+## Local CSRF exercise
+
+Run python -m bountyboy csrf-lab or add --json. The command checks the bundled XML digest before reading it. It groups repeated Settings GETs, preserves the three item positions and runs the existing CSRF v2 rules with the available evidence. Both rules remain UNKNOWN for both routes. The request and response metadata establish neither documentation nor a local regression outcome.
+
+The independent in-memory theme exercise evaluates the same test rule with approval disabled and enabled. Expect FALSE and TRUE respectively. Keep simulated results separate from the capture and project history. Test with python -m pytest tests/test_csrf_lab.py -q.
+
 ## Current priority after the dashboard release
 
 Reduce the time spent reading saved evidence. Keep the dashboard available and pause UI expansion. The BountyPilot handoff predates the implementation. Keep BountyBoy as the package name and use the following mapping to avoid restarting Phase 0.
