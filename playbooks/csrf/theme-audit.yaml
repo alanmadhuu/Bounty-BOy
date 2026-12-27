@@ -1,0 +1,21 @@
+id: theme-audit
+version: 2
+facts:
+  evidence.controls: string_list
+rules:
+  - id: AUDIT-ORIGIN
+    condition: {fact: evidence.controls, operator: contains, value: theme.origin}
+    review_message: Did the shared Origin gate run?
+  - id: AUDIT-TOKEN
+    condition: {fact: evidence.controls, operator: contains, value: theme.token}
+    review_message: Did the theme handler compare the submitted token?
+  - id: AUDIT-CONTEXT
+    condition: {fact: evidence.controls, operator: contains, value: theme.context}
+    review_message: Did the handler use Fetch Metadata and Referer to decide this save?
+  - id: REVIEW-CANDIDATE
+    condition:
+      all:
+        - {fact: evidence.controls, operator: contains, value: theme.origin}
+        - not: {fact: evidence.controls, operator: contains, value: theme.token}
+        - not: {fact: evidence.controls, operator: contains, value: theme.context}
+    review_message: Review this local save because the shared Origin gate ran without either additional check.

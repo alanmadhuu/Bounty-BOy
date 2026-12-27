@@ -1,0 +1,49 @@
+{
+  "name": "Theme save review",
+  "version": 2,
+  "category": "CSRF",
+  "references": [
+    "LAB_PLAYBOOKS.md",
+    "DECISIONS.md"
+  ],
+  "requirements": [
+    "One loopback export",
+    "Earlier same-route GET and current POST with readable messages and HTTP 200"
+  ],
+  "observations": [
+    "REQUEST-SESSION",
+    "RESPONSE-SESSION",
+    "REQUEST-TOKEN",
+    "RESPONSE-TOKEN",
+    "TOKEN-FIELD",
+    "TOKEN-HEADER"
+  ],
+  "limitations": [
+    "XML order only approximates a browser session.",
+    "Validation and persistence remain unknown."
+  ],
+  "expected_controls": [
+    "Session binding",
+    "Server-side token or request context validation"
+  ],
+  "questions": [
+    "CHECK-CONTEXT",
+    "CHECK-FIELD",
+    "CHECK-HEADER",
+    "CHECK-STATE",
+    "CHECK-TESTS"
+  ],
+  "fixtures": [
+    "tests/test_theme_lab.py::test_post_order",
+    "tests/test_theme_lab.py::test_real_conflict_capture"
+  ],
+  "history": [
+    "1 Group consistent exchanges by route",
+    "2 Assess individual submissions in XML order"
+  ],
+  "books": {
+    "csrf-lab": 2,
+    "csrf-theme": 3,
+    "theme-checklist": 1
+  }
+}

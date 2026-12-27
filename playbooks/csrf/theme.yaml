@@ -1,0 +1,13 @@
+id: csrf-theme
+version: 3
+facts:
+  evidence.controls: string_list
+rules:
+  - id: REVIEW-CANDIDATE
+    condition:
+      all:
+        - {fact: evidence.controls, operator: contains, value: lab.theme.dark-returned}
+        - {fact: evidence.controls, operator: contains, value: lab.theme.no-token}
+        - {fact: evidence.controls, operator: contains, value: lab.request.session}
+        - {fact: evidence.controls, operator: contains, value: lab.response.session}
+    review_message: The GET issued the demo cookie and the POST returned it. The POST contained only the theme field and the server returned dark. Neither exchange showed a demo token.

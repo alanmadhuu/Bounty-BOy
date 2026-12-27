@@ -147,3 +147,15 @@ Run python -m bountyboy csrf-lab for the five-case matrix. The JSON cases includ
 ## Loopback theme exercise
 
 Run python -m bountyboy.theme_lab and open http://127.0.0.1:39182/ in an isolated local browser. Choose Run theme checks once. Stop with Ctrl+C. Use python -m bountyboy.theme_lab --xml FILE with a base64 Burp export containing one GET and POST per route. The capture reader rejects diagnostic responses. It reports visible observations and leaves enforcement, cookie dependency, persistent change and unpredictability unknown for ordinary saves.
+
+## Lab control coverage
+
+See [Lab playbooks and evidence](LAB_PLAYBOOKS.md) for opt-in server records, Burp capture instructions, offline replay and a template for new defensive lab checks.
+
+## Import saved theme lab exports
+
+Run `python -m bountyboy.theme_import --xml first.xml --xml second.xml --out exports/lab-review` from the repository root. Create the ignored exports folder first if needed. Open report.md to see the results. Repeat with --verify to compare the files against a fresh offline replay. See [the Phase 8 instructions](LAB_PLAYBOOKS.md#phase-8-offline-burp-import) for archive and queue details.
+
+## Optional summary draft
+
+See [Phase 9 drafting](LAB_PLAYBOOKS.md#phase-9-optional-drafting) for an opt-in file exchange using aggregate counts. No model credentials or network connection are required. Drafts require human review.

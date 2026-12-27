@@ -20,7 +20,7 @@ Reduce the time spent reading saved evidence. Keep the dashboard available and p
 | 4 Investigation | Three-state decisions, coverage, archive and new 14A matrix | Rows represent recorded actions. No automatic vulnerability identification. |
 | 5 Execution and 8 Burp CLI | Manual XML import and local regression evidence | Live adapters, active tests and automated reconnaissance are outside this offline plan. |
 | 6 Reporting and 7 Coordination | Saved reviews, comparison, replay and Markdown/JSON exports | Modules 15-17 added checkpoints, reviewer verdicts and a persistent queue. |
-| 9 AI and 10 Validation | No runtime AI dependency. Two-visit synthetic exercise exists. | Keep AI deferred. Measure review effort under 18. |
+| 9 AI and 10 Validation | No runtime AI dependency. Two-visit synthetic exercise exists. | Optional offline editorial drafting only. Measure review effort under 18. |
 
 ### 14A. Saved review matrix (implemented ahead of 11)
 
@@ -349,7 +349,7 @@ The shared library and published review path are available. The saved matrix now
 
 The 26 December 2026 release exercise passed the automated checks for Modules 12 through 18. See RELEASE_NOTES.md for the results and manual checks still due. The queue includes rule checks and general gaps. Use --include-passed to review resolved checks. CSRF versions 2 and 3 share the same strict rule contract. A new revision requires a new publication.
 
-The remaining manual checks cover a complete keyboard-only walkthrough, a screen reader, actual browser zoom and responsiveness with 20,000 records. Keep optional AI deferred.
+The remaining manual checks cover a complete keyboard-only walkthrough, a screen reader, actual browser zoom and responsiveness with 20,000 records. Keep automated provider calls disabled.
 
 ### 12. Reusable control knowledge library
 
@@ -415,3 +415,191 @@ For each module, record the objective, inputs, outputs, implementation steps, te
 ## Loopback theme exercise
 
 Run python -m bountyboy.theme_lab and open http://127.0.0.1:39182/ in an isolated local browser. Choose Run theme checks once. Stop with Ctrl+C. Use python -m bountyboy.theme_lab --xml FILE with a base64 Burp export containing one GET and POST per route. The capture reader rejects diagnostic responses. It reports visible observations and leaves enforcement, cookie dependency, persistent change and unpredictability unknown for ordinary saves.
+
+## Theme capture review
+
+The theme_lab XML command now includes REVIEW-CANDIDATE alongside CSRF-002. The theme.yaml rule requires a demo cookie issued and returned, an explicitly token-free form, no observed theme token in the POST and a dark theme response. FALSE means the exchange did not meet these review criteria. Neither result establishes enforcement.
+
+## Lab control coverage
+
+Objective: distinguish observed HTTP markers from server decision branches in owned demos. Implemented opt-in JSONL recording, exact request correlation, a separate control coverage book and [authoring guide](LAB_PLAYBOOKS.md). Acceptance checks cover real loopback exchanges, policy swaps, ambiguous and missing events, and old capture compatibility. Future labs must define a versioned evidence vocabulary and pass the same checks before registration.
+
+## Audited theme review
+
+The audited review now checks for the shared Origin gate alone. Verify the rule using normal browser saves, swapped policies and an older capture without IDs. See [lab instructions](LAB_PLAYBOOKS.md).
+
+## Theme XML review v2
+
+The fixed loopback reader accepts plain and base64 Burp XML. The GET location declaration is optional. Verify equivalent review results on both encodings with an empty JSON object in the GET response.
+
+## XML review explanations
+
+The theme CLI now explains each XML-only review decision and lists unknowns. Verify that the same five pairs retain their flags and that explanations follow captured markers. The XML-only rule prioritizes the two token-free saves. It misses an ignored token and includes the context-checked save. Use this exercise to review the evidence behind each choice.
+
+## Matching HTTP evidence
+
+Show XML-MATCHES and XML-MATCH-REASON for each route. Verify reciprocal matches, a unique route and a change in an otherwise unrelated header. Matching messages leave the server decision unknown.
+
+## Grouped theme review
+
+The XML-only grouped report lists every route once. Check that matching exchanges share a reason, every candidate group appears in the shortlist and a different header splits the group.
+
+## Manual review checklists
+
+Each grouped XML review includes a checklist selected by observed cookie and token markers. Verify that neutral route aliases and removal of policy metadata preserve the output and that every group receives questions.
+
+## XML route discovery
+
+Verify route discovery on the theme and palette exports, neutral aliases, incomplete pairs and other origins. Compare grouped review and checklist text by route.
+
+## Mixed lab captures
+
+Verify identical repeat handling, original XML positions, unrelated GET exclusion and conflicting repeat preservation in the local lab.
+
+## Phase 1 evidence handling
+
+The XML-only theme reader now accepts repeated and conflicting observations. Run `python -m bountyboy.theme_lab --grouped --xml captures/first.xml --xml captures/second.xml` for independent sessions.
+
+- [x] Preserve one-based item references, HTTP status, source filename and SHA-256 for each capture.
+- [x] Link identical repeats to their first occurrence. Report changed message sections and retain each variant.
+- [x] Retain conflicting variants. Mark incomplete, unreadable and non-200 observations UNKNOWN individually.
+- [x] Distinguish absence in a parsed message from missing evidence. Account for skipped items and parsing failures.
+- [x] Replay the mixed browser capture through the CLI and check isolation against the palette session.
+
+Scope covers local theme XML replay. Audited replay retains its strict pairing requirement. Keep the original exports for access to message contents.
+
+## Phase 2 playbook structure and independent POST review
+
+- [x] Pair each submission with its nearest earlier GET on the same route and in the same XML. Preserve failed pairs, duplicates and changed sections.
+- [x] Group complete matching exchanges after evaluation. Show POST positions, explanations, checklists and separate unknown submissions.
+- [x] Publish the theme profile in playbooks/csrf/theme-profile.json. Check required metadata, version history, observation IDs, question IDs and rule file versions. Include the profile in grouped CLI reports.
+- [x] Replay theme-phase1-125244.xml without audit. Positions 5, 11 and 12 matched, 3, 7, 9 and 14 fell outside the rule, and 15 remained unknown. All eight enforcement decisions remained unknown. The full suite passed 279 tests.
+- [x] Demonstrate profile reuse with a second closed demo and keep reviewer decision history separate from profile changes.
+
+The theme rule still requires exactly one theme field. Extra fields explain the exclusion of 14 and give no assurance of protection. XML order cannot resolve interleaved browser sessions.
+
+### Phase 2 completion with Studio
+
+The second loopback handler used four new route names and the existing theme message format. Chromium ran all four swatches through Burp. The fresh studio-140411.xml export contains only their eight GET and POST exchanges. No path list, audit or XML edits were used. Profile v2 matched the earlier archived profile, with csrf-lab v2, csrf-theme v3 and theme-checklist v1.
+
+| GET / POST | Route | Review | XML evidence |
+| --- | --- | --- | --- |
+| 1 / 2 | /studio/ink | No match | X-CSRF-Token header |
+| 3 / 4 | /studio/clay | Review | Demo cookie round trip, theme only, no demo token, dark returned |
+| 5 / 6 | /studio/linen | No match | lab_token field |
+| 7 / 8 | /studio/sage | Review | Same evidence as clay |
+
+All responses were HTTP 200. Enforcement remained UNKNOWN for every submission. Studio checks Origin and echoes the colour without persistence. These facts come from the handler code. The exercise validates reuse across route names within one message format. No reviewer decisions were created. The full Python suite passed 280 tests.
+
+## Phase 3 lab playbook review and release checks
+
+The lab sequence ended at Phase 2. This milestone applies the original Phase 3 Playbooks mapping and Modules 12 and 13 to the offline theme exercise.
+
+- [x] Bind the theme review to theme-review v1 with a review owner, local citations, evidence requirements and limitations.
+- [x] Snapshot the profile, knowledge and three declarative definitions with a deterministic digest. Keep human decisions separate.
+- [x] Support verification against the existing publication library. Reject changed, missing and retired rule publications when a library is supplied.
+- [x] Compare both XML-only replays against their complete archived reports, including evidence positions, reasons and checklists.
+
+Theme matched positions 5, 11 and 12. Studio matched 4 and 8. Both groups showed a demo cookie round trip, a theme-only POST, no demo token and a dark response. Theme 3 and 7 and Studio 6 carried field tokens. Theme 9 and Studio 2 carried header tokens. Theme 14 included extra fields and 15 returned HTTP 400. Enforcement remained unknown for all 12 submissions.
+
+No human publication was requested or recorded. The report verifies compatibility with previous outputs. It does not establish the historical contents of files absent from those archives.
+
+## Phase 4 local investigation matrix
+
+This milestone applies the original Phase 4 Investigation mapping and Modules 14 and 14A to the closed theme exercises.
+
+- [x] Render each archived POST separately in Markdown and JSON. Use profile observation IDs for columns and keep the existing review rule unchanged.
+- [x] Include each source digest, XML positions, HTTP status, repeat and conflict links, skipped items, missing observations and reasons.
+- [x] Separate observations from action-specific documentation and verified enforcement. Retain UNKNOWN and open questions where the XML cannot answer them.
+- [x] Replay both exports without audit, compare the complete grouped reports with their archives and reject swapped archives. Preserve Phase 3 output when no matrix option is supplied.
+
+| Export | Review | No match | Unknown | Skipped |
+| --- | --- | --- | --- | --- |
+| Theme | 5, 11, 12 | 3, 7, 9, 14 | 15 | 1, 13 |
+| Studio | 4, 8 | 2, 6 | None | None |
+
+Five submissions on four routes matched the existing theme rule. Item 12 repeats 11. Theme item 14 includes extra fields and item 15 returned HTTP 400. All twelve action requirements and enforcement results remain UNKNOWN. No publication approval was supplied. The matrix uses the current profile after archive comparison. Role, build and project attribution remain outside these XML-only lab reports.
+
+## Phase 5 offline execution and manual checkpoints
+
+The original Phase 5 mapping and Module 15 limit execution to manual checkpoints and existing local regression evidence. The lab CLI operates on previously archived loopback captures.
+
+- [x] Preview both verified matrices without audit or project writes. Preserve each original review decision.
+- [x] Start an explicit journal per capture and playbook bundle. Bind project, build, role, environment, reviewer label and local account.
+- [x] Record questions, pause, resume, skip or cancel per POST. Preserve history and reject conflicting request IDs.
+- [x] Validate sanitized local suite attachments and retain their digest separately from XML evidence. Reject simulated inputs and mismatched context.
+- [x] Test restart, retries, cancellation and isolation on temporary journals. Compare every POST with Phase 4.
+
+| Capture | Review POSTs | Outside rule | Unknown |
+| --- | --- | --- | --- |
+| Theme | 5, 11, 12 | 3, 7, 9, 14 | 15 |
+| Studio | 4, 8 | 2, 6 | None |
+
+The review group showed a demo cookie round trip, a theme-only submission, no demo token and a dark response. Theme 12 repeated 11. Field tokens excluded Theme 3 and 7 and Studio 6. Header tokens excluded Theme 9 and Studio 2. Theme 14 had extra fields and Theme 15 returned 400. All twelve enforcement decisions remain UNKNOWN. Context is reviewer supplied and cannot be established from XML. No actual reviewer decisions or suite results were recorded.
+
+## Phase 6 offline lab reporting
+
+Applies the original reporting milestone and Module 16 to saved theme reviews. No dashboard changes.
+
+- [x] Export read-only JSON and Markdown reports with per-capture hashes, bundle digest, XML references, repeat and conflict links, reasons and checkpoint history.
+- [x] Keep manual verdicts separate from observation and enforcement values. Require a reason and limitations when completing a journal checkpoint. Leave historical verdicts absent unless recorded.
+- [x] Compare earlier JSON checkpoints for the same capture, scope and bundle. Reject diverging history, changed observations and duplicate captures.
+- [x] Compare the Theme and Studio XML-only reports to the Phase 5 preview. Exercise manual verdicts only in temporary journals.
+
+| Capture | Review POSTs | Outside rule | Unknown |
+| --- | --- | --- | --- |
+| Theme | 5, 11, 12 | 3, 7, 9, 14 | 15 |
+| Studio | 4, 8 | 2, 6 | None |
+
+The five matches share a demo cookie round trip, a theme-only POST, no visible demo token and a dark response. Theme 12 repeats 11. Theme 3 and 7 and Studio 6 show field tokens. Theme 9 and Studio 2 show header tokens. Theme 14 includes extra fields and Theme 15 returned HTTP 400. All twelve rows match Phase 5. Enforcement remains UNKNOWN and no reviewer verdict was recorded in the delivered reports.
+
+The lab journal accepts five non-confirming verdicts. Confirmation remains in the project workflow, which requires verified failure evidence and documented impact. Lab-to-dashboard parity was not tested.
+
+## Phase 7 offline review coordination
+
+Applies Module 17 to the two closed lab exercises. The coordinator reads the existing journals and verified archives. Playbook rules and publication remain separate.
+
+- [x] Show pending, paused, attached, completed, skipped and cancelled tasks per capture. Resume the most recently updated actionable checkpoint before untouched POSTs in XML order.
+- [x] Keep paused positions visible. Stop when all tasks are terminal or the reviewer closes the journal. Preserve unfinished work under a closed journal.
+- [x] Offer a fresh journal on attached evidence. Preserve prior reviews and reject duplicate captures, conflicting request IDs and mismatched project context.
+- [x] Replay both exports without audit. Compare all rows and the full JSON report with Phase 6. Verify restart, retries, project switching and closure using temporary journals.
+
+| Capture | Pending | Review POSTs | Outside rule | Unknown |
+| --- | --- | --- | --- | --- |
+| Theme | 8 | 5, 11, 12 | 3, 7, 9, 14 | 15 |
+| Studio | 4 | 4, 8 | 2, 6 | None |
+
+Five submissions across four routes showed the demo cookie round trip, only the theme field, no demo token and a dark response. Theme 12 repeated 11. Theme 3 and 7 and Studio 6 carried body tokens. Theme 9 and Studio 2 carried header tokens. Theme 14 had extra fields. Theme 15 returned HTTP 400. The queue retains all 12 submissions and leaves enforcement unknown. The exported queue is an unassigned preview. No live journals or reviewer verdicts were created.
+
+## Phase 8 offline Burp CLI
+
+The Phase 8 mapping covers manual XML import for the closed loopback exercises. The new theme_import command accepts one or more XML exports directly. It needs no earlier grouped JSON, path list or audit.
+
+- [x] Generate one archive per distinct XML digest, an import manifest, an unassigned Phase 7 queue and Phase 6 Markdown and JSON reports.
+- [x] Verify grouped archives before publishing the directory. Preserve earlier outputs on invalid input, duplicate captures or content changes.
+- [x] Rebuild and compare generated files on retry. Support explicit verification with --verify.
+- [x] Reprocess both original browser exports without the audit and compare with prior archives and queue.
+
+| Source | Items | Review POSTs | Outside rule | Unknown | Skipped |
+| --- | --- | --- | --- | --- | --- |
+| Theme | 15 | 5, 11, 12 | 3, 7, 9, 14 | 15 | 1, 13 |
+| Studio | 8 | 4, 8 | 2, 6 | None | None |
+
+All five matches showed the demo cookie round trip, only the theme field, no demo token and a dark response. Theme 12 repeated 11. Theme 3 and 7 and Studio 6 carried body tokens. Theme 9 and Studio 2 carried header tokens. Theme 14 included extra fields and Theme 15 returned HTTP 400. The 12 saved decisions remained unchanged. Enforcement remains unknown. No project journal or reviewer verdict is created by import.
+
+## Phase 9 optional AI-assisted drafting
+
+The offline release baseline is recorded in RELEASE_NOTES.md. The lab workflow uses an explicit, provider-independent file exchange. The program never contacts a model. A model or human editor selects and orders supported sentences for a draft. Reviewers check the draft against the saved report.
+
+- [x] Require opt-in and verify the original XML and Phase 8 import before preparing or accepting a brief.
+- [x] Expose only aggregate counts, numbered captures and constrained wording. Keep evidence, route names, reviewer information and filenames local.
+- [x] Reject invented wording, missing or duplicated facts, extra fields and mismatched briefs. Cite local report fields and bind the draft to the verified report digest.
+- [x] Create new draft files only. Keep drafting independent of approval, evidence, queue, playbook evaluation and verdicts.
+- [x] Replay Theme and Studio without audit before and after drafting. Compare all Phase 8 files byte for byte and run the suite without a provider.
+
+| Source | Review POSTs | Outside rule | Unknown |
+| --- | --- | --- | --- |
+| Theme | 5, 11, 12 | 3, 7, 9, 14 | 15 |
+| Studio | 4, 8 | 2, 6 | None |
+
+The same five submissions matched across four routes. They showed a demo cookie round trip, a theme-only POST, no visible demo token and a dark response. Theme 12 repeated 11. Theme 3 and 7 and Studio 6 carried body tokens. Theme 9 and Studio 2 carried header tokens. Theme 14 had extra fields. Theme 15 returned HTTP 400. Enforcement stayed unknown for all 12. No reviewer verdicts were created. Phase 10 validation remains separate.

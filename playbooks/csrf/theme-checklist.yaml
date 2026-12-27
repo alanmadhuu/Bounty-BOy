@@ -1,0 +1,21 @@
+id: theme-checklist
+version: 1
+facts:
+  evidence.controls: string_list
+rules:
+  - id: CHECK-CONTEXT
+    condition:
+      not: {fact: evidence.controls, operator: contains, value: lab.request.token}
+    review_message: For each handler, which Origin, Referer or Fetch Metadata checks govern the save?
+  - id: CHECK-FIELD
+    condition: {fact: evidence.controls, operator: contains, value: lab.token-field}
+    review_message: For each handler, does the server validate the lab_token body field before accepting the save?
+  - id: CHECK-HEADER
+    condition: {fact: evidence.controls, operator: contains, value: lab.token-header}
+    review_message: Does the server validate X-CSRF-Token before accepting the save?
+  - id: CHECK-STATE
+    condition: {fact: evidence.controls, operator: contains, value: lab.request.session}
+    review_message: Does the save depend on the cookie and persist a change for that user?
+  - id: CHECK-TESTS
+    condition: {fact: evidence.controls, operator: contains, value: lab.request.token}
+    review_message: Do the handler's regression tests cover rejection of invalid tokens?

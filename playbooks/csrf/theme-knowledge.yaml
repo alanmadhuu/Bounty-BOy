@@ -1,0 +1,13 @@
+id: theme-review
+version: 1
+owner: security-review
+citations:
+  - LAB_PLAYBOOKS.md#second-demo
+  - LAB_PLAYBOOKS.md#phase-2-profile-and-replay
+purpose: Document the disposable theme exercise for manual review.
+assumptions:
+  - Each file contains one loopback browser session in capture order.
+limitations:
+  - A returned colour does not prove storage or server enforcement.
+evidence:
+  REVIEW-CANDIDATE: Refer to the paired XML positions and the theme checklist before recording a decision.

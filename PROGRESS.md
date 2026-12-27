@@ -87,3 +87,87 @@ Chromium via Burp Community recorded 11 local exchanges. The exported lab diagno
 ## Capture-only browser run
 
 Burp items 12 through 22 contained the landing page and five GET/POST pairs. Each POST returned only the dark theme. All five CSRF-002 results were UNKNOWN. The local capture test requires the gitignored XML export.
+
+## Theme capture review
+
+12 focused theme and CSRF tests passed. Replaying the original theme-baseline-20261227-085721 server-recording.xml flagged unprotected and context for review. All 70 prior marker results matched comparison.json, including five UNKNOWN enforcement results. The replay used no simulated diagnostics.
+
+## Lab control coverage
+
+Base bb40c1c plus working tree. All 262 Python tests passed in 35.00 s. A direct HTTP client sent five normal GET/POST pairs through Burp to the lab. All ten returned 200. The client recorded the XML locally. All five used the shared Origin gate. Protected and header compared tokens, context used its context check, ignored and unprotected used neither additional check. The earlier browser XML replay was unchanged and produced UNKNOWN audit coverage with the new audit. A browser export with the new ID has not been tested.
+
+## Audited theme review
+
+Chromium through Burp completed five normal saves with auditing enabled. The server recorded ten HTTP exchanges, all HTTP 200. All five POST IDs matched. The audited review flagged ignored and unprotected. The old browser XML with the new audit returned UNKNOWN for every review. 15 focused tests passed, including policy swaps. The XML came from the lab server recorder.
+
+## Theme XML review v2
+
+17 focused tests passed. Replayed the five recorded browser pairs and tested copies of the local Burp export with empty JSON GET bodies in plain and base64 formats. The review flagged unprotected and context in all cases. CSRF-002 was UNKNOWN for all five.
+
+## Browser export without form declarations
+
+17 focused tests passed. Chromium through Burp returned dark on all five saves. The original ten-item Burp export had no location declaration or audit IDs. The XML hash matched before and after replay. Unprotected and context matched the review rule. All five enforcement results were UNKNOWN.
+
+## XML review explanations
+
+17 focused tests passed. The CLI replay of theme-browser-092337.xml matched the explained matrix. The XML hash and all previous marker values matched before and after replay. Unprotected and context were flagged. All five enforcement results were UNKNOWN.
+
+## Matching HTTP evidence
+
+18 focused tests passed. The unchanged browser export matched protected with ignored and unprotected with context. Header had no match. Adding a header to a temporary copy broke the first match without changing the review flag.
+
+## Grouped theme review
+
+The grouped CLI replay of theme-browser-092337.xml produced three groups. The shortlist contained unprotected and context together. The XML hash matched before and after. All 18 focused tests passed.
+
+## Manual review checklists
+
+19 focused tests passed. Replayed theme-browser-092337.xml with --grouped and no audit. All three groups received checklists. The XML hash and existing decisions matched. A temporary copy with neutral route names and no policy metadata produced equivalent results.
+
+## XML route discovery
+
+Both Burp XML exports replayed without audit or path lists. All nine routes retained their flags, groups and checklist text. Only palette ordering changed. Both XML hashes matched. 22 focused tests passed.
+
+## Mixed lab captures
+
+24 focused tests passed. The 14-item Burp export replayed without audit or XML edits. Two identical repeat POSTs produced one review per route. The landing page and unrelated About GET were excluded. The shortlist contained unprotected and context.
+
+## Phase 1 evidence handling
+
+273 tests passed in 38.37 seconds. Fresh Burp export theme-phase1-125244.xml included 15 browser exchanges. Items 5 and 14 differed in request headers and body. Items 9 and 15 had HTTP 200 and 400. Item 12 repeated 11. Items 1 and 13 were skipped. Context matched the capture rule. Protected and ignored grouped together. The original digest matched after replay. Replaying this file and the palette capture together yielded separate reports.
+
+## Phase 2 theme replay
+
+279 tests passed in 36.03 seconds. The grouped CLI replayed theme-phase1-125244.xml without audit. SHA-256 before and after was 6c197f79532fc4934ae3fabd0cf8b5112dbd7f63eb5cfa2acc51a77695d5b601. The local report theme-phase2-125244.json groups 5, 11 and 12 together. Items 3, 7, 9 and 14 did not match. Only 15 was unknown. Items 1 and 13 were skipped. Added tests for POST order, failed GETs, recovery and profile drift. Second-demo profile reuse remains open.
+
+## Phase 2 complete
+
+Fresh Studio browser run through Burp at 14:04:11. The unedited eight-item studio-140411.xml SHA-256 was 07d3bb7a2591cf6dd638541f6cabdbca9ffbc2b5fc61c12874a1a4ccffc55db2 before and after replay. The local studio-140411.json report groups POSTs 4 and 8. POSTs 2 and 6 carried tokens. The archived theme profile and Studio profile matched. All 280 Python tests passed in 47.91 seconds including test_studio_profile_reuse. That test skips when private exports are absent. Stopped the temporary Studio server.
+
+## Phase 3 lab release verification
+
+284 Python tests passed in 39.36 seconds on rerun. The initial run exposed a numeric JSON key mismatch for unresolved submissions, now fixed, and a dashboard connection failure that did not recur. Both original XML hashes matched Phase 2. The local phase3-replay.json reproduced both archived reports without audit. Bundle SHA-256 89ffc969efe16fd589d7129e41c6320b3bd62deaed30fba71e0a0e07b27512b2. Publication tests used temporary databases only.
+
+## Phase 4 local evidence matrix
+
+286 Python tests passed in 36.87 seconds. Both audit-free XML replays matched their archived grouped reports. The command without the matrix option reproduced phase3-replay.json. The private phase4-matrix.md and phase4-matrix.json reports contain eight Theme rows and four Studio rows. Five matched, six fell outside the rule and one remained unknown. Private capture tests skip when the original files are unavailable.
+
+## Phase 5 offline lab execution
+
+289 Python tests passed in 37.76 seconds. Both original digests matched and all twelve audit-free Phase 5 rows matched phase4-matrix.json after excluding checkpoint fields. The private phase5-preview.json contains five matches, six non-matches and one unknown. Separate CLI processes exercised pause, duplicate retry, resume, cancellation and reopening on both exports using temporary databases. Attachment validation used test fixtures only. No real journals or reviewer decisions were created.
+
+## Phase 6 lab reports
+
+300 Python tests passed in 42.57 seconds. The private phase6-report.md and phase6-report.json replayed both original exports without audit. All 12 rows matched phase5-preview.json. Five matched across four routes, six fell outside the rule and one was unknown. Separate CLI runs compared both formats against earlier snapshots using temporary journals. The delivered reports contain zero reviewer verdicts. No dashboard integration was exercised.
+
+## Phase 7 queue
+
+304 Python tests passed in 42.11 seconds. Both original Burp exports were read without audit. The private phase7-queue.json matched the 12 Phase 6 assessments and the previous JSON report reproduced exactly. Separate CLI processes tested both exports with temporary journals, repeated pause IDs, resume, project mismatch rejection and closure. Journal bytes stayed unchanged after closure. Fixture tests covered attached evidence, fresh journals and exhausted queues. No existing review was modified.
+
+## Phase 8 offline Burp CLI
+
+308 Python tests passed in 44.25 seconds. Created and verified release-check-20261226/dashboard/phase8-import from both original XML exports without audit. The grouped reports matched the archived JSON, queue.json matched Phase 7 and the report reproduced the Phase 6 sessions and summary. The optional comparison field was omitted since this was a new import. Tested duplicate bytes, same filenames, malformed batches, out-of-scope input, missing outputs, offline operation and retry without overwriting modified files.
+
+## Phase 9 optional drafting
+
+317 Python tests passed in 44.37 seconds and 6 JavaScript tests passed. Verified both original XML files without audit against phase8-import. Prepared a count-only brief and accepted an assistant-selected response using the offline JSON exchange. Generated phase9-draft.md for human review. All six Phase 8 files remained byte-identical. No external model endpoint was used. The archived queue and 12 decisions were unchanged. Tests cover disabled networking, explicit opt-in, mismatched briefs, unsupported wording, modified reports and existing output protection.
